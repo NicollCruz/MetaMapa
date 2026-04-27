@@ -1,0 +1,87 @@
+<html th:replace="~{layout/base :: html}" lang="es">
+<div th:fragment="contenido">
+    <link rel="stylesheet" th:href="@{/css/informacion.css}">
+    <link rel="stylesheet" th:href="@{/css/estilos-en-comun.css}">
+
+    <section class="main-content-container">
+
+        <div class="back-arrow-container">
+            <a href="javascript:history.back()" class="link-navegacion-atras">
+                <i class="fa-solid fa-arrow-left"></i> Volver
+            </a>
+        </div>
+
+        <h2 class="titulo-pagina">Información General de Metamapa</h2>
+
+        <div class="tabs-wrapper">
+            <div class="informacion_buttons_css tabs-header">
+                <button class="tab-btn active" onclick="mostrarSeccion('contacto', this)">
+                    <i class="fa-solid fa-envelope"></i> Contacto
+                </button>
+                <button class="tab-btn" onclick="mostrarSeccion('privacidad', this)">
+                    <i class="fa-solid fa-shield-halved"></i> Privacidad
+                </button>
+                <button class="tab-btn" onclick="mostrarSeccion('terminos', this)">
+                    <i class="fa-solid fa-file-contract"></i> Términos
+                </button>
+            </div>
+
+            <div class="informacion_contenido_css content-card-container">
+
+                <div id="contacto" class="contenido-tab card-styled animated fadeIn">
+                    <h3>Contáctanos</h3>
+                    <p th:utext="#{infoContacto}"></p>
+                    <div class="contact-info-box">
+                        <p><i class="fa-solid fa-at"></i> Email: grupo19@ddsi.com</p>
+                        <p><i class="fa-solid fa-phone"></i> Tel: +54 9 11 9910-3207</p>
+                    </div>
+                </div>
+
+                <div id="privacidad" class="contenido-tab card-styled animated fadeIn" style="display:none;">
+                    <h3>Política de Privacidad</h3>
+                    <p th:utext="#{infoPrivacidad}"></p>
+                </div>
+
+                <div id="terminos" class="contenido-tab card-styled animated fadeIn" style="display:none;">
+                    <h3>Términos y Condiciones de Uso</h3>
+                    <p th:utext="#{infoTerminos}"></p>
+                </div>
+
+            </div>
+        </div>
+
+    </section>
+
+    <script>
+        function mostrarSeccion(idSeccion, btn) {
+            let i;
+            const contenidos = document.getElementsByClassName('contenido-tab');
+            for (i = 0; i < contenidos.length; i++) {
+                contenidos[i].style.display = 'none';
+            }
+            var botones = document.getElementsByClassName('tab-btn');
+            for (i = 0; i < botones.length; i++) {
+                botones[i].classList.remove('active');
+            }
+            document.getElementById(idSeccion).style.display = 'block';
+            btn.classList.add('active');
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            const params = new URLSearchParams(window.location.search);
+            const seccion = params.get('seccion');
+
+            if (seccion) {
+                const botonApretado = document.querySelector(`button[onclick*="'${seccion}'"]`);
+
+                if (botonApretado) {
+                    botonApretado.click();
+                }
+            } else {
+                const botonDefault = document.querySelector(`button[onclick*="'contacto'"]`);
+                if(botonDefault) botonDefault.click();
+            }
+        });
+    </script>
+</div>
+</html>

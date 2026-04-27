@@ -1,0 +1,176 @@
+.panel-wrapper {
+    background-color: #ffffff;
+    padding-bottom: 50px !important;
+    font-family: 'Open Sans', sans-serif;
+    font-weight: 300;
+}
+
+/* Título Principal más grande */
+.section-title {
+    font-weight: 700;
+    font-size: 2rem; /* Más grande */
+    color: #333;
+}
+/* Subtítulo de descripción */
+.text-muted.mb-4 {
+    font-size: 1.05rem;
+    font-weight: 300;
+    color: #555 !important;
+    margin-top: -5px; /* Acercar al título */
+}
+
+
+.container-wrapper {
+    max-width: 1200px;
+    margin: auto;
+    padding: 3rem 1rem;
+}
+.nav-link {
+    transition: all 0.2s;
+    border-radius: 0.5rem;
+    padding: 0.5rem 1rem;
+}
+.custom-tabs .nav-link {
+    color: #333;
+    background-color: #eee;
+    margin-right: 0.5rem;
+    font-weight: 500;
+}
+.custom-tabs .nav-link.active {
+    color: white;
+    background-color: #333; /* Color oscuro como en la imagen */
+}
+.card-panel {
+    background-color: white;
+    border-radius: 0.75rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+}
+.category-tag {
+    display: inline-block;
+    white-space: nowrap;
+    width: fit-content;
+    background-color: #e0e0e0;
+    color: #555;
+    padding: 0.25rem 0.6rem;
+    border-radius: 50rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1;
+    vertical-align: middle;
+}
+.table th, .table td {
+    padding: 0.75rem;
+    text-align: left;
+}
+.table th {
+    font-weight: 600;
+    color: #555;
+    border-bottom: 2px solid #e0e0e0;
+}
+.table tbody tr:hover {
+    background-color: #f9f9f9;
+}
+.action-button {
+    border: none;
+    cursor: pointer;
+    padding: 0.4rem 0.6rem;
+    border-radius: 0.5rem;
+    font-size: 1rem;
+    transition: background-color 0.2s;
+    margin-right: 0.25rem;
+}
+.approve-btn {
+    background-color: #28a745; /* Verde Bootstrap */
+    color: white;
+}
+.reject-btn {
+    background-color: #dc3545; /* Rojo Bootstrap */
+    color: white;
+}
+.view-btn {
+    background-color: #f0f0f0;
+    color: #333;
+    padding: 0.4rem 0.75rem;
+}
+
+/*----------------------*/
+.scrollable-table-wrapper {
+    /* ** 1. Establecer la altura máxima. ** */
+    /* 250px debería cubrir 5 filas (5 * ~42px) + el encabezado (~40px) */
+    max-height: 250px;
+
+    /* ** 2. Habilitar el scroll vertical. ** */
+    overflow-y: auto;
+}
+.scrollable-table-wrapper table thead {
+    position: sticky;
+    top: 0;
+
+    /* Usar el fondo del panel para que las filas no se vean a través del encabezado al scrollear */
+    background-color: white;
+    z-index: 10;
+}
+
+.scrollable-table-wrapper table {
+    /* Esto es crucial para que el sticky header funcione bien */
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+/* Círculo para el ícono del modal */
+.modal-icon-circle {
+    width: 80px;       /* Ancho fijo */
+    height: 80px;      /* Alto fijo igual al ancho */
+    min-width: 80px;   /* Evita que se aplaste */
+    min-height: 80px;  /* Evita que se aplaste */
+
+    border: 3px solid;
+    border-radius: 50%; /* Esto hace que el cuadrado de 80x80 se vuelva círculo */
+    margin: 0 auto;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 2.5rem;
+}
+
+.btn-confirm-equal {
+    min-width: 100px; /* Puedes ajustar este valor según la necesidad */
+    /* width: 100px;  También podrías usar un ancho fijo si lo prefieres */
+    text-align: center; /* Asegura que el texto esté centrado si el botón es más grande */
+}
+/* Animación de "pop" */
+@keyframes popIn {
+    0% { transform: scale(0.5); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+.scroll-fill-card {
+    /* Calcula 100% de la altura del contenedor padre, menos el padding/margen */
+    height: 100%;
+    max-height: calc(100vh - 350px); /* Ejemplo: 100% de la vista menos la altura del header/footer del modal */
+    /* O simplemente una altura fija grande que quepa en el modal-lg: */
+    max-height: 500px;
+}
+
+.text-electric-blue {
+    /* Código de color: Un azul fuerte y saturado (ej. #007bff o #0056b3) */
+    color: #007bff !important; /* Usando un azul estándar de Bootstrap, pero puedes cambiarlo a #00FFFF para un cian eléctrico si lo prefieres */
+}
+
+/* Estilos para bordes más gruesos y color suave */
+.tabla-comparacion-borde,
+.tabla-comparacion-borde th{
+    /* Mantenemos el grosor de 2px, pero usamos el color suave */
+    border: 2px solid #adb5bd;
+    padding: 0.5rem; /* Ajuste para mantener el espaciado de las celdas */
+}
+
+/* Propiedad para asegurar que los bordes de las celdas se vean como una sola línea gruesa */
+.tabla-comparacion-borde {
+    border-collapse: collapse;
+}
+

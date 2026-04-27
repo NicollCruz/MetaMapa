@@ -1,0 +1,344 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: html}">
+
+<div th:fragment="contenido">
+    <link rel="stylesheet" th:href="@{/css/panel-coleccionesAdmin.css}">
+
+    <div class="container py-5 panel-wrapper">
+
+        <a href="#" class="text-decoration-none text-dark d-block mb-4" onclick="history.back()">
+            <i class="fa-solid fa-arrow-left me-2"></i> Volver
+        </a>
+
+        <h2 class="section-title">Panel de Administración</h2>
+        <p class="text-muted mb-4">Gestiona las colecciones de hechos históricos en MetaMapa</p>
+
+        <!-- Tabs de navegación -->
+        <div th:replace="~{panel/admin_tabs :: tabs('Colecciones')}"></div>
+
+        <!-- Gestión de Colecciones -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h3 class="card-title h5 fw-bold">Gestión de Colecciones</h3>
+                <p class="card-text text-muted mb-4">Administra las colecciones de hechos históricos</p>
+
+                <!-- Botón nueva colección -->
+                <button class="btn btn-primary mb-3"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#nuevaColeccionForm" >
+                    <i class="fa-solid fa-plus me-2"></i> Nueva Colección
+                </button>
+
+                <!-- Formulario nueva colección -->
+                <div class="collapse mb-4" id="nuevaColeccionForm">
+                    <!-- <form id="formNuevaColeccion" th:action="@{/admin/colecciones}" method="post" class="p-3 border rounded bg-light" onsubmit="return prepararYEnviarFormulario()"> -->
+                    <form id="formNuevaColeccion" th:action="@{/admin/colecciones}" method="post" class="p-3 border rounded bg-light" >
+                        <div class="mb-3">
+                            <label for="titulo" class="form-label">Título</label>
+                            <input type="text" class="form-control" id="titulo" name="titulo" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="descripcion" class="form-label">Descripción</label>
+                            <textarea class="form-control" id="descripcion" name="descripcion" rows="3" required></textarea>
+                        </div>
+
+                        <!-- Fuentes asociadas a la coleccion-->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Fuentes Disponibles</label>
+
+                            <div class="border rounded p-3 bg-white" style="max-height: 200px; overflow-y: auto;">
+
+                                <div class="form-check" th:each="fuente : ${todasLasFuentes}">
+
+                                    <input class="form-check-input"
+                                           type="checkbox"
+                                           name="idsFuentesAsociadas"
+                                           th:value="${fuente.id}"
+                                           th:id="'check-fuente-' + ${fuente.id}">
+
+                                    <label class="form-check-label"
+                                           th:for="'check-fuente-' + ${fuente.id}">
+
+                                        <span th:text="${fuente.nombreFuente}">Nombre de la Fuente</span>
+
+                                        <small class="text-muted fst-italic ms-1"
+                                               th:if="${fuente.fuenteOrigen}"
+                                               th:text="'(' + ${fuente.fuenteOrigen} + ')'">
+                                            (Origen)
+                                        </small>
+                                    </label>
+                                </div>
+
+                                <div th:if="${#lists.isEmpty(todasLasFuentes)}" class="text-center text-muted small py-2">
+                                    No hay fuentes cargadas.
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <!-- Tipo de consenso  -->
+                        <div class="mb-2">
+                            <label class="form-label">Consenso</label>
+                            <select class="form-select" name="algoritmoDeConsenso">
+                                <option value="PORDEFECTO">Por defecto</option>
+                                <option value="MAYORIASIMPLE">Mayoría simple</option>
+                                <option value="MULTIPLESMENCIONES">Múltiples menciones</option>
+                                <option value="ABSOLUTO">Absoluto</option>
+                            </select>
+                        </div>
+
+                        <!-- Contenedor dinámico de criterios -->
+                        <div id="criteriosContainer"></div>
+
+                        <!-- Botón para agregar criterios -->
+                        <button type="button" class="btn btn-secondary" onclick="agregarCriterio()">
+                            + Agregar criterio
+                        </button>
+
+                        <button type="submit" class="btn btn-success" >Crear colección</button>
+                    </form>
+                </div>
+
+
+                <!-- Listado de colecciones -->
+                <div class="row">
+                    <div th:each="coleccion : ${colecciones}" class="col-md-6 mb-3">
+                        <div class="card h-100 border-secondary-subtle">
+                            <div class="card-body">
+                                <h5 class="card-title fw-bold" th:text="${coleccion.titulo}">Título</h5>
+                                <p class="card-text text-muted" th:text="${coleccion.descripcion}">Descripción</p>
+                                <p class="small text-muted">
+                                    <i class="fa-solid fa-file-lines me-1"></i>
+                                    <span th:text="${coleccion.cantidadHechos}"></span> hechos
+                                </p>
+
+                                <div class="d-flex gap-2">
+                                    <!-- Botón editar -->
+                                    <button type="button"
+                                            class="btn btn-outline-secondary btn-sm"
+                                            data-bs-toggle="collapse"
+                                            th:data-bs-target="'#editarColeccion-' + ${coleccion.handle}"
+                                            th:data-handle="${coleccion.handle}"
+                                            onclick="abrirEditorColeccion(this.dataset.handle)">
+                                        <i class="fa-solid fa-pen me-1"></i> Editar
+                                    </button>
+                                    <!-- Botón eliminar -->
+                                    <button class="btn btn-danger btn-sm"
+                                            th:attr="data-id=${coleccion.handle}"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#eliminarColeccionModal">
+                                        <i class="fa-solid fa-trash me-1"></i> Eliminar
+                                    </button>
+                                </div>
+
+                                <!-- Menú de edición -->
+                                <div class="collapse mt-3" th:id="'editarColeccion-' + ${coleccion.handle}">
+                                    <!-- <form th:action="@{'/admin/colecciones/'+${coleccion.getHandle()}}" th:method="put" class="p-3 border rounded bg-light"> -->
+                                    <form th:action="@{'/admin/colecciones/' + ${coleccion.handle}}" method="post" class="p-3 border rounded bg-light">
+                                        <!-- ESTE INPUT ES CLAVE -->
+                                        <input type="hidden" name="_method" value="PUT"/>
+                                        <input type="hidden" name="id" th:value="${coleccion.handle}"/>
+
+                                        <div class="mb-2">
+                                            <label class="form-label">Título</label>
+                                            <input type="text" class="form-control" name="titulo" th:value="${coleccion.titulo}">
+                                        </div>
+                                        <div class="mb-2">
+                                            <label class="form-label">Descripción</label>
+                                            <textarea class="form-control" name="descripcion" rows="2"
+                                                      th:text="${coleccion.descripcion}"></textarea>
+                                        </div>
+
+
+
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold">Fuentes Asociadas</label>
+
+                                            <div class="border rounded p-3 bg-white" style="max-height: 200px; overflow-y: auto;">
+
+                                                <div class="form-check" th:each="fuente : ${todasLasFuentes}">
+
+                                                    <input class="form-check-input"
+                                                           type="checkbox"
+                                                           name="idsFuentesAsociadas"
+                                                           th:value="${fuente.id}"
+                                                           th:id="'check-edit-' + ${coleccion.handle} + '-' + ${fuente.id}"
+                                                           th:checked="${coleccion.fuentes != null and #lists.contains(coleccion.fuentes, fuente)}">
+
+                                                    <label class="form-check-label"
+                                                           th:for="'check-edit-' + ${coleccion.handle} + '-' + ${fuente.id}">
+
+                                                        <span th:text="${fuente.nombreFuente}">Nombre</span>
+
+                                                        <small class="text-muted fst-italic ms-1"
+                                                               th:if="${fuente.fuenteOrigen}"
+                                                               th:text="'(' + ${fuente.fuenteOrigen} + ')'">
+                                                        </small>
+                                                    </label>
+                                                </div>
+
+                                                <div th:if="${#lists.isEmpty(todasLasFuentes)}" class="text-center text-muted small py-2">
+                                                    No hay fuentes cargadas para seleccionar.
+                                                </div>
+
+                                            </div>
+                                        </div>
+
+                                        <!-- Algoritmo de consenso -->
+                                        <div class="mb-2">
+                                            <label class="form-label">Algoritmo de Consenso</label>
+                                            <select class="form-select" name="algoritmoDeConsenso">
+                                                <option value="MULTIPLESMENCIONES" th:selected="${coleccion.algoritmoDeConsenso == 'MULTIPLESMENCIONES'}">Múltiples Menciones</option>
+                                                <option value="MAYORIASIMPLE" th:selected="${coleccion.algoritmoDeConsenso == 'MAYORIASIMPLE'}">Mayoría Simple</option>
+                                                <option value="ABSOLUTO" th:selected="${coleccion.algoritmoDeConsenso == 'ABSOLUTO'}">Absoluto</option>
+                                                <option value="PORDEFECTO" th:selected="${coleccion.algoritmoDeConsenso == 'PORDEFECTO'}">Por Defecto</option>
+                                            </select>
+                                        </div>
+                                        <!-- Contenedor para criterios -->
+                                        <div th:id="'criteriosEditar-' + ${coleccion.handle}"></div>
+
+                                        <button type="button" class="btn btn-secondary btn-sm mt-2"
+                                                th:data-handle="${coleccion.handle}"
+                                                onclick="agregarCriterioEditar(this.dataset.handle)">
+                                            + Agregar criterio
+                                        </button>
+
+                                        <button type="submit" class="btn btn-success btn-sm mt-2">
+                                            <i class="fa-solid fa-check me-1"></i> Guardar
+                                        </button>
+                                    </form>
+
+                                    <!-- JSON embebido con los criterios actuales -->
+                                    <script type="application/json"
+                                            th:id="'criteriosData-' + ${coleccion.handle}"
+                                            th:utext="${criteriosJson[coleccion.handle]}">
+                                    </script>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pagination mt-4 d-flex justify-content-center" th:if="${totalPages > 1}">
+                    <nav aria-label="Navegación de colecciones">
+                        <ul class="pagination">
+
+                            <li class="page-item" th:if="${pageNumbers.get(0) > 0}">
+                                <a class="page-link"
+                                   th:href="@{/admin/colecciones(page=0)}">1...</a>
+                            </li>
+
+                            <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                                <a class="page-link"
+                                   th:href="@{/admin/colecciones(page=${currentPage - 1})}"
+                                   aria-label="Anterior">
+                                    <span aria-hidden="true">&laquo;</span>
+                                </a>
+                            </li>
+
+                            <li class="page-item"
+                                th:each="i : ${pageNumbers}"
+                                th:classappend="${i == currentPage} ? 'active'">
+                                <a class="page-link"
+                                   th:href="@{/admin/colecciones(page=${i})}"
+                                   th:text="${i + 1}">
+                                    1
+                                </a>
+                            </li>
+
+                            <li class="page-item" th:classappend="${currentPage + 1 >= totalPages} ? 'disabled'">
+                                <a class="page-link"
+                                   th:href="@{/admin/colecciones(page=${currentPage + 1})}"
+                                   aria-label="Siguiente">
+                                    <span aria-hidden="true">&raquo;</span>
+                                </a>
+                            </li>
+
+                            <li class="page-item" th:if="${pageNumbers.get(pageNumbers.size() - 1) < totalPages - 1}">
+                                <a class="page-link"
+                                   th:href="@{/admin/colecciones(page=${totalPages - 1})}"
+                                   th:text="'...' + ${totalPages}"></a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Modal eliminar colección -->
+        <div class="modal fade" id="eliminarColeccionModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow-lg rounded-4 p-3">
+                    <div class="modal-body text-center">
+                        <div class="modal-icon-circle border-danger text-danger mb-4">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </div>
+                        <p class="text-muted mb-4 small">¿Estás seguro de que deseas eliminar esta colección?</p>
+                        <div class="d-flex gap-2 justify-content-center w-100">
+                            <form id="formEliminarColeccion" method="post" action="" class="flex-fill">
+                                <input type="hidden" name="_method" value="delete" />
+
+                                <input type="hidden"
+                                       th:if="${_csrf}"
+                                       th:name="${_csrf.parameterName}"
+                                       th:value="${_csrf.token}" />
+
+                                <button type="submit" class="btn btn-danger w-100 fw-bold py-2 rounded-3">
+                                    Eliminar
+                                </button>
+                            </form>
+                            <button type="button" class="btn btn-secondary flex-fill fw-bold py-2 rounded-3" data-bs-dismiss="modal">
+                                Cancelar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="loadingOverlay" class="loading-overlay">
+            <div class="spinner-border text-light" role="status">
+                <span class="visually-hidden">Cargando...</span>
+            </div>
+            <p class="mt-3 fw-bold">Procesando solicitud...</p>
+        </div>
+    </div>
+    <script th:src="@{/js/coleccion-criterios.js}"></script>
+    <script type="text/javascript">
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlBase = '[[@{/admin/colecciones}]]';
+            const overlay = document.getElementById('loadingOverlay');
+
+            // Inicializa el modal de eliminar
+            if (typeof activarModalEliminar === 'function') {
+                activarModalEliminar('eliminarColeccionModal', urlBase);
+            }
+
+            // --- LÓGICA DE BLOQUEO DE PANTALLA ---
+            // Seleccionamos todos los formularios de la página (crear, editar y eliminar)
+            const formularios = document.querySelectorAll('form');
+
+            formularios.forEach(form => {
+                form.addEventListener('submit', function(e) {
+                    // Verificamos si el formulario es válido antes de bloquear
+                    if (form.checkValidity()) {
+                        // Mostramos el overlay (el CSS que pusiste se encarga del estilo)
+                        overlay.style.display = 'flex';
+
+                        // Opcional: Deshabilitar el botón para evitar doble clic accidental
+                        const btnSubmit = form.querySelector('button[type="submit"]');
+                        if (btnSubmit) {
+                            btnSubmit.disabled = true;
+                            btnSubmit.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Enviando...';
+                        }
+                    }
+                });
+            });
+        });
+    </script>
+
+</div>
+</html>

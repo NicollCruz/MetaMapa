@@ -1,0 +1,223 @@
+/* Contenedor tipo Tarjeta */
+.import-card {
+    background-color: #fff;
+    border: 1px solid #e0e0e0; /* Borde gris sutil */
+    border-radius: 12px;       /* Bordes redondeados como en la foto */
+    padding: 24px;
+    margin-top: 2rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.02); /* Sombra muy leve */
+}
+
+/* Títulos */
+.import-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin-bottom: 0.5rem;
+}
+
+.import-desc {
+    font-size: 0.95rem;
+    color: #6c757d; /* Gris bootstrap muted */
+    margin-bottom: 1.5rem;
+}
+
+/* La caja que parece un input de texto */
+.csv-status-box {
+    display: block;
+    width: 100%;
+    padding: 0.75rem 1rem;
+    font-size: 0.95rem;
+    font-weight: 400;
+    line-height: 1.5;
+    color: #999; /* Texto gris claro como placeholder */
+    background-color: #fff;
+    background-clip: padding-box;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    margin-bottom: 1rem;
+    max-width: 600px; /* Para que no se estire infinito si la pantalla es gigante */
+}
+
+/* El botón oscuro personalizado */
+.btn-import-csv {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #2c2c2c; /* Gris muy oscuro / Negro suave */
+    color: #fff;
+    padding: 0.6rem 1.2rem;
+    font-size: 0.95rem;
+    font-weight: 500;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    border: none;
+}
+
+.btn-import-csv:hover {
+    background-color: #000; /* Negro total al pasar el mouse */
+    color: #fff;
+}
+
+.btn-import-csv i {
+    margin-right: 8px;
+}
+
+/* Subtítulos dentro de la tarjeta */
+.section-subtitle {
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #888;
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+
+/* Contenedor de la lista (scroll si son muchos) */
+.csv-list-container {
+    border: 1px solid #eee;
+    border-radius: 8px;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+/* Cada item de la lista */
+.csv-item {
+    padding: 12px 16px;
+    border-bottom: 1px solid #f0f0f0;
+    background-color: #fff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: background-color 0.2s;
+}
+
+.csv-item:last-child {
+    border-bottom: none;
+}
+
+.csv-item:hover {
+    background-color: #f9f9f9;
+}
+
+/* El cuadradito del icono CSV */
+.csv-icon-box {
+    width: 36px;
+    height: 36px;
+    background-color: #e8f5e9; /* Verde muy claro */
+    color: #2e7d32;            /* Verde oscuro */
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+}
+
+/* Estado vacío */
+.empty-state {
+    text-align: center;
+    padding: 2rem;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    border: 1px dashed #dee2e6;
+    color: #adb5bd;
+}
+
+.empty-state i {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+    display: block;
+}
+
+.empty-state p {
+    font-size: 0.9rem;
+    margin: 0;
+}
+
+/* Botón de Confirmar Subida */
+.btn-confirm-upload {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #0d6efd; /* Azul Bootstrap */
+    color: #fff;
+    padding: 0.6rem 1.2rem;
+    font-size: 0.95rem;
+    font-weight: 500;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    opacity: 0.6; /* Un poco transparente cuando está disabled */
+    pointer-events: none; /* No clickeable cuando está disabled */
+}
+
+/* Cuando se activa mediante JS */
+.btn-confirm-upload.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.btn-confirm-upload:hover {
+    background-color: #0b5ed7; /* Azul más oscuro */
+    transform: translateY(-1px);
+}
+
+/* --- Estilos para Fuentes Proxy (Hereda de .import-card y .csv-item) --- */
+
+/* Caja destacada para la fuente activa */
+.active-source-box {
+    background-color: #f0fff4; /* Verde muy muy suave */
+    border: 1px solid #c3e6cb;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 1rem;
+}
+
+/* Iconos de las fuentes */
+.source-icon-box {
+    width: 40px;
+    height: 40px;
+    background-color: #f8f9fa; /* Gris claro por defecto */
+    color: #6c757d;
+    border-radius: 8px; /* Un poco más cuadrado que circular */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    transition: all 0.2s;
+}
+
+/* Estado activo del icono */
+.source-icon-box.active {
+    background-color: #d1e7dd;
+    color: #198754;
+    box-shadow: 0 2px 4px rgba(25, 135, 84, 0.15);
+}
+
+/* Estilo especial para fuentes tipo MetaMapa */
+.source-icon-box.metamapa-style {
+    background-color: #e7f1ff; /* Azul muy suave */
+    color: #0d6efd;
+}
+
+/* Ajustes para inputs del formulario inferior */
+.form-control, .form-select {
+    font-size: 0.95rem;
+    padding: 0.6rem 1rem;
+    border-radius: 6px;
+    border: 1px solid #ced4da;
+    background-color: #fff;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #2c2c2c;
+    box-shadow: 0 0 0 2px rgba(44, 44, 44, 0.1); /* Sombra gris suave en foco */
+}
+
+/* Ajuste del badge dentro de la lista */
+.badge {
+    font-weight: 500;
+    letter-spacing: 0.5px;
+}

@@ -1,0 +1,312 @@
+@startuml
+Coleccion --> AlgoritmoDeConsenso
+
+Usuario <-- Solicitud
+
+Solicitud --o Hecho
+
+EstadoSolicitud -> Estado
+
+Hecho --> Fuente
+
+Hecho --> Usuario
+
+Categoria <-- Hecho
+
+Hecho *-->"0*" Etiqueta
+
+Hecho -> ContenidoMultimedia
+
+Hecho --"0*" ModificacionHecho
+
+Coleccion *-- Fuente
+
+Coleccion --> Criterio
+
+
+FuenteDinamica ..> Fuente
+
+FuenteEstatica ..> Fuente
+
+
+
+Solicitud -> EstadoSolicitud
+
+class Usuario
+{
+    - identificador: Integer
+    - nombre : String
+    - apellido : String
+    - fechaDeNacimiento : LocalDate
+    - esAnonimo : Boolean
+    - rol : Rol
+    - modoNavegacion : ModoNavegacion
+
+    + registrarse(String, String, LocalDate, Boolean) : void
+    + edad() : Integer
+    + esAdministrador() : Boolean
+    + esContribuyente() : Boolean
+    + esVisualizador() : Boolean
+    + etiquetarHecho(Etiqueta, Hecho) : void
+    + definirModoNavegacion(ModoNavegacion) : void
+}
+
+enum ModoNavegacion
+{
+    IRRESTRICTA,
+    CURADA
+}
+
+Usuario ---o ModoNavegacion
+
+enum Rol
+{
+    ADMINISTRADOR,
+    CONTRIBUYENTE,
+    VISUALIZADOR
+}
+
+Usuario ---o Rol
+
+
+class Solicitud /'revisado'/
+{
+    - identificador : Long
+    - descripcion : String
+    - contribuyente : Usuario
+    - hecho : Hecho
+    - oculto : Boolean
+    - estado : EstadoSolicitud
+    - detectorDeSpam : DetectorDeSpam
+
+    + agregarDescripcion(String) : void
+    + aceptarSolicitud(Usuario) : void
+    + rechazarSolicitud(Usuario) : void // Por administrador
+    + rechazarSolicitud() : void // Por spam
+    + validarDescripcion() : void
+    + ocultar(): void
+}
+
+DetectorDeSpam -- Solicitud
+
+class EstadoSolicitud
+{
+    - estado : Estado
+    - administradorResponsable : Usuario
+    - fechaDeModificacion : LocalDate
+
+    + cambiarAAceptado(Usuario) : void
+    + cambiarARechazado(Usuario) : void
+    + rechazarPorSpam() : void
+}
+
+enum Estado
+{
+    PENDIENTE,
+    APROBADO,
+    RECHAZADO
+}
+
+class Coleccion
+{
+    - titulo: String
+    - descripcion: String
+    - hechosAsociados: List<Hecho>
+    - obtenerHechosConsensuados: List<Hecho>
+    - criterios : List<Criterio>
+    - fuentesAsociadas : List<Fuente>
+    - administradorCreador : Usuario
+    - algoritmoDeConsenso: AlgoritmoDeConsenso
+    - estaOculto : Boolean
+
+    + agregarFuente(Fuente) : void
+    + agregarVariasFuentes(List<Fuente>) : void
+    + agregarCriterio(Criterio) : void
+    + agregarVariosCriterios(List<Criterio>) : void
+    + agregarAlgoritmoConsenso(AlgoritmoDeConsenso) : void
+    + obtenerHechosPorCriterio(List<Criterio>) : List<Hecho>
+    + actualizarHechos() : void
+    + obtenerHechosConsensuados() : List<Hecho>
+    + ocultar() : void
+    + actualizarColeccion(String, String, List<Fuente>, List<Criterio>) : void
+}
+interface AlgoritmoDeConsenso{
+    + estaConsensuado(Hecho, List<Fuente>) : Boolean
+}
+
+class ConsensoAbsoluto implements AlgoritmoDeConsenso
+{
+    + estaConsensuado(Hecho, List<Fuente>) : Boolean
+}
+
+class ConsensoMayoriaSimple implements AlgoritmoDeConsenso
+{
+    + estaConsensuado(Hecho, List<Fuente>) : Boolean
+}
+
+class ConsensoMultiplesMenciones implements AlgoritmoDeConsenso
+{
+    + estaConsensuado(Hecho, List<Fuente>) : Boolean
+}
+
+interface Criterio
+{
+    + aplicarCriterio(Hecho) : Boolean
+}
+
+class CriterioTitulo implements Criterio
+{
+    - titulo : String
+    + aplicarCriterio(Hecho) : Boolean
+}
+
+class CriterioDescripcion implements Criterio
+{
+    - descripcion : String
+    + aplicarCriterio(Hecho) : Boolean
+}
+
+class CriterioCategoria implements Criterio
+{
+    - categoria : Categoria
+    + aplicarCriterio(Hecho) : Boolean
+}
+
+class CriterioUbicacion implements Criterio
+{
+    - latitud : String
+    - longitud : String
+    + aplicarCriterio(Hecho) : Boolean
+}
+
+class CriterioFechaCarga implements Criterio
+{
+    - fechaDesde : LocalDate
+    - fechaHasta : LocalDate
+    + aplicarCriterio(Hecho) : Boolean
+}
+
+class CriterioEliminados implements Criterio
+{
+    + aplicarCriterio(Hecho) : Boolean
+}
+
+class Hecho {
+    - identificador : Long
+    - titulo : String
+    - descripcion : String
+    - categoria : Categoria
+    - latitud : Double
+    - longitud : Double
+    - fechaAcontecimiento : LocalDate
+    - fechaCarga : LocalDate
+    - fechaModificacion : LocalDate
+    - contenidoMultimedia : ContenidoMultimedia
+    - propietario : Usuario
+    - fuenteOrigen : Fuente
+    - modificaciones : List<ModificacionHecho>
+    - aceptada : Boolean
+    - administradorAceptor : Usuario
+    - etiquetas : List<Etiqueta>
+    - oculto : Boolean
+
+    + primeraModificacion() : ModificacionHecho
+    + esModificable() : Boolean
+    + aceptarHecho(Usuario) : void
+    + rechazarHecho(Usuario) : void
+    + ocultar() : void
+    + agregarEtiqueta(Etiqueta) : void
+    + modificarHecho(ModificacionHecho) : void
+    + esPropietario(Usuario) : Boolean
+    + fueAceptado() : Boolean
+    + esIgualPorAtributosClave(Hecho) : Boolean
+}
+
+class ModificacionHecho
+{
+    - idGenerator : AtomicLong
+    - identificadorModificacionHecho : Long
+    - identificadorHecho : Long
+    - nuevoTitulo : String
+    - nuevaDescripcion : String
+    - nuevaCategoria : Categoria
+    - nuevaLatitud : Double
+    - nuevaLongitud : Double
+    - nuevaFechaAcontecimieno : LocalDate
+    - nuevaMultimedia : ContenidoMultimedia
+    - estado : Estado
+    - fechaConfirmacion : LocalDate
+    - administradorAceptor : Usuario
+    - sugerencia : String
+
+    + aceptar(Usuario) : void
+    + rechazar(Usuario) : void
+    + aceptarConSugerencia(String, Usuario) : void
+}
+
+class Etiqueta {
+    - nombre : String
+}
+
+class Categoria{
+    - nombre : String
+}
+
+class ContenidoMultimedia
+{
+    - tipo: String
+    - contenido: String
+}
+
+abstract class Fuente
+{
+    # identificador() : Long
+
+    + traerHechos(List<Criterio>) : List<Hecho>
+    + aplicarFiltros(Criterio, List<Hecho>) : List<Hecho>
+    + aplicarCriterios(List<Criterio>, List<Hecho>) : List<Hecho>
+}
+
+class FuenteEstatica  /'Clase que encapsula toda la gestión con las fuentes (estáticas y dinámicas)'/
+{
+    - rutaCSV : String
+
+    + obtenerTodosLosHechos() : List<Hecho>
+    + traerHechos(List<Criterio>) : List<Hecho>
+    + lectura(String) : List<Hecho>
+}
+
+class FuenteDinamicaRepository
+{
+    # hechos : List<Hecho>
+    # idGenerator : AtomicLong
+
+    + traerHechos(Criterio) : List<Hecho>
+    + agregarHecho(Hecho): void
+    + validarHecho(Hecho) : Boolean /'es para que no haya dos hechos iguales'/
+    + buscarHechoID(Long) : Hecho
+    + obtenerTodosLosHechos() : List<Hecho>
+}
+
+class FuenteProxyRepository
+{
+    - fuentesProxy: Map<String, String>
+    - fuentesMetaMapa:
+
+    + obtenerUrlFuenteProxy(String): String
+    + agregarFuenteProxy(String, String): void
+    + obtenerUrlFuenteMetaMapa(String): String
+    + agregarFuenteMetaMapa(String, String): void
+}
+
+interface IDetectorDeSpam
+{
+    + esSpam(String) : Boolean
+}
+
+class DetectorDeSpam implements IDetectorDeSpam
+{
+    - PALABRAS_CLAVE_SPAM : List<String>
+    + esSpam(String) : Boolean
+}
+@enduml

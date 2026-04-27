@@ -1,0 +1,142 @@
+/* 1. ESTILOS GENERALES Y LAYOUT */
+.panel-wrapper {
+    background-color: #ffffff;
+    padding-bottom: 50px !important;
+    font-family: 'Open Sans', sans-serif;
+    font-weight: 300;
+}
+
+/* Título Principal más grande */
+.section-title {
+    font-weight: 700;
+    font-size: 2rem; /* Más grande */
+    color: #333;
+}
+
+/* Subtítulo de descripción */
+.text-muted.mb-4 {
+    font-size: 1.05rem;
+    font-weight: 300;
+    color: #555 !important;
+    margin-top: -5px; /* Acercar al título */
+}
+
+/* 2. ESTILOS DE PESTAÑAS (TABS) */
+/* Se mantienen para el look negro/gris */
+.custom-tabs .nav-link {
+    background-color: #e9ecef;
+    color: #555;
+    border-radius: 6px;
+    padding: 8px 15px;
+    font-weight: 500;
+    margin-right: 10px;
+    white-space: nowrap;
+}
+.custom-tabs .nav-link.active {
+    background-color: #212529;
+    color: #ffffff;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+.custom-tabs {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 5px;
+}
+
+/* 3. ESTILOS DE TARJETAS DE MÉTRICAS (NUEVO ESTILO) */
+
+/* Estilo Base de la Tarjeta */
+.metric-card.new-style {
+    background-color: #ffffff;
+    border-radius: 12px;
+    height: 100%;
+
+    /* CAMBIO 1: Borde sutil pero visible (Gris claro) */
+    border: 1px solid #dcdcdc;
+
+    /* Sombra base: más suave que antes */
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 2px 5px rgba(0, 0, 0, 0.03);
+
+    /* Habilitar transición para el efecto hover suave */
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+/* Estilo Hover de la Tarjeta */
+.metric-card.new-style:hover {
+    /* CAMBIO 2: Levantar ligeramente la tarjeta (Efecto de elevación) */
+    transform: translateY(-3px);
+
+    /* Aumentar la sombra para simular que está más cerca */
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1), 0 6px 15px rgba(0, 0, 0, 0.08);
+
+    /* Opcional: Borde más oscuro al pasar el ratón */
+    border: 1px solid #c0c0c0;
+
+    /* Opcional: Cursor para indicar que es clickeable */
+    cursor: pointer;
+}
+
+/* Aplicar el mismo estilo de sombreado y transición a la tarjeta de Actividad Reciente */
+.new-style-card {
+    border-radius: 12px !important;
+    border: 1px solid #dcdcdc !important; /* Borde más fuerte */
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 2px 5px rgba(0, 0, 0, 0.03) !important;
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.new-style-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1), 0 6px 15px rgba(0, 0, 0, 0.08) !important;
+    border: 1px solid #c0c0c0 !important;
+    cursor: default; /* Mantener cursor por defecto si no es clickeable */
+}
+.metric-value {
+    font-size: 2.5rem; /* Número mucho más grande */
+    font-weight: 700;
+    color: #212529; /* Color más oscuro */
+    line-height: 1.2;
+}
+
+.metric-label {
+    font-size: 1rem; /* Título de métrica más visible */
+    color: #555;
+    font-weight: 500;
+}
+
+.metric-icon {
+    font-size: 3rem; /* Icono más grande */
+    opacity: 0.8; /* Ligeramente transparente */
+}
+
+/* Estilos Específicos por Tarjeta */
+
+/* Hechos / Usuarios: Iconos grises */
+.metric-card.new-style .fa-file-lines,
+.metric-card.new-style .fa-user-group {
+    color: #6c757d;
+}
+
+/* Pendientes (Reloj) */
+.metric-card.pending .metric-icon {
+    color: #ffc107; /* Reloj Amarillo/Naranja */
+}
+
+/* Solicitudes (Advertencia) */
+.metric-card.delete-requests .metric-icon {
+    color: #dc3545; /* Advertencia Roja */
+}
+
+/* 4. RESPONSIVENESS: MEDIA QUERIES */
+
+@media (max-width: 575.98px) {
+    /* ... (Mantenemos los ajustes de responsabilidad) ... */
+    .section-title {
+        font-size: 1.8rem;
+    }
+    .metric-value {
+        font-size: 2rem;
+    }
+    .metric-icon {
+        font-size: 2.5rem;
+    }
+}

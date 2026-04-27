@@ -1,0 +1,108 @@
+/* src/main/resources/static/css/contribuir.css */
+
+/* Renombramos esto para no romper el .container de Bootstrap global */
+.contribuir-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+}
+
+.title-container {
+    text-align: center;
+    margin-bottom: 1.5rem;
+}
+
+.form-card {
+    border: 1px solid #E5E7EB;
+    border-radius: 12px;
+    padding: 2rem;
+    background-color: white;
+    width: 100%;       /* Ocupa el ancho disponible */
+    max-width: 800px;  /* Pero no te pases de 800px */
+    margin: 0 auto;    /* Centrado horizontal extra por seguridad */
+}
+
+/* El estilo de los inputs grises */
+.custom-input {
+    background-color: #F3F4F6;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    color: #374151;
+}
+
+.custom-input:focus {
+    background-color: white;
+    border-color: #d1d5db;
+    box-shadow: 0 0 0 3px rgba(229, 231, 235, 0.5);
+}
+
+/* Estilo para el área de subida de archivos */
+.upload-area {
+    background-color: #F3F4F6;
+    border-radius: 8px;
+    height: 150px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border: 2px dashed #D1D5DB;
+    transition: background-color 0.2s;
+    position: relative;
+}
+
+.upload-area:hover {
+    background-color: #E5E7EB;
+}
+
+.upload-icon {
+    font-size: 2rem;
+    color: #1F2937;
+}
+
+/* Ocultar el input file real */
+.file-input-hidden {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+label {
+    font-weight: 500;
+    font-size: 0.95rem;
+    margin-bottom: 0.5rem;
+    color: #1F2937;
+}
+
+.section-title {
+    font-weight: 700;
+    font-size: 1.1rem;
+    margin-bottom: 1rem;
+    color: #111827;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+.btn-disabled {
+    background-color: #6c757d !important; /* gris */
+    border-color: #6c757d !important;
+}
+
+/* ... el resto de tu CSS anterior ... */
+
+/* Estilo compartido para imágenes y videos de vista previa */
+.preview-media {
+    max-width: 100%;       /* Que no se salga del ancho */
+    max-height: 350px;     /* Un poco más alto para dar espacio a los controles de video */
+    border-radius: 8px;    /* Bordes redondeados */
+    display: block;
+    margin: 0 auto;        /* Centrado */
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    object-fit: contain;   /* Mantiene proporciones sin cortar */
+    background-color: #000; /* Fondo negro para videos que no llenan el espacio */
+}

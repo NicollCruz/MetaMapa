@@ -1,0 +1,55 @@
+/* Asegura que el mensaje esté centrado verticalmente ocupando buen espacio */
+.construction-container {
+    min-height: 80vh; /* Ocupa el 80% del alto de la ventana */
+    background-color: #f8f9fa; /* Un gris muy suave de fondo */
+    padding: 20px;
+}
+
+.construction-card {
+    border: none;
+    border-radius: 20px;
+    max-width: 500px;
+    width: 100%;
+    /* Animación de entrada suave */
+    animation: fadeInUp 0.8s ease-out;
+}
+
+/* Estilo para los íconos */
+.icon-wrapper {
+    position: relative;
+    color: #343a40; /* Color oscuro acorde a tu tema */
+    display: inline-block;
+}
+
+/* El ícono de la llave inglesa */
+.wrench-icon {
+    position: absolute;
+    bottom: -5px;
+    right: -10px;
+    color: #ffc107; /* Amarillo "warning" para destacar */
+    background-color: white;
+    border-radius: 50%;
+    padding: 5px;
+    /* Animación de rotación lenta */
+    animation: rock 2s infinite ease-in-out;
+}
+
+/* Animación de entrada (aparece desde abajo) */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Animación de la llave inglesa (efecto de trabajo) */
+@keyframes rock {
+    0% { transform: rotate(0deg); }
+    25% { transform: rotate(-15deg); }
+    75% { transform: rotate(15deg); }
+    100% { transform: rotate(0deg); }
+}

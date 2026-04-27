@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: html}">
+
+    <div th:fragment="contenido">
+        <link rel="stylesheet" th:href="@{/css/configuracion.css}">
+
+        <div class="container py-5 panel-wrapper">
+
+            <a href="#" class="text-decoration-none text-dark d-block mb-4" onclick="history.back()">
+                <i class="fa-solid fa-arrow-left me-2"></i> Volver
+            </a>
+
+            <h2 class="section-title">Panel de Administración</h2>
+            <p class="text-muted mb-4">Gestiona las colecciones de hechos históricos en MetaMapa</p>
+
+            <div th:replace="~{panel/admin_tabs :: tabs('Configuración')}"></div>
+
+            <div class="card border rounded-3 p-4 mb-4 bg-white shadow-sm">
+                <div class="mb-3">
+                    <h5 class="fw-bold mb-1" style="color: #212529;">Importar nueva categoría</h5>
+                    <p class="text-muted small mb-0">Crea nuevas categorías para los hechos nuevos</p>
+                </div>
+
+                <div class="mt-4">
+                    <label class="text-muted small fw-bold text-uppercase mb-2">Nombre de la categoría</label>
+
+                    <form th:action="@{/admin/categoria}" method="POST" class="d-flex gap-2">
+
+                        <input type="text"
+                               class="form-control"
+                               name="nombre"
+                               placeholder="Escribe el nombre aquí (ej: Política, Economía...)"
+                               required>
+
+                        <button type="submit" class="btn btn-primary text-nowrap px-4" style="background-color: #3b82f6; border: none;">
+                            <i class="fa-solid fa-plus me-2"></i>Crear
+                        </button>
+                    </form>
+                </div>
+            </div>
+            <div class="import-card">
+                <h3 class="import-title">Importación de datos</h3>
+                <p class="import-desc">Gestiona e importa hechos desde archivos CSV</p>
+
+                <div class="mb-4">
+                    <h5 class="section-subtitle">Archivos Actuales</h5>
+
+                    <div th:if="${not #lists.isEmpty(csv)}" class="csv-list-container">
+                        <div th:each="archivo : ${csv}" class="csv-item">
+                            <div class="d-flex align-items-center">
+                                <div class="csv-icon-box">
+                                    <i class="fa-solid fa-file-csv"></i>
+                                </div>
+                                <div class="ms-3">
+                                    <span class="d-block fw-medium text-dark" th:text="${archivo.nombre}">archivo.csv</span>
+                                    <small class="text-muted" th:text="|ID: ${archivo.identificador}|">ID: 0</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div th:if="${#lists.isEmpty(csv)}" class="empty-state">
+                        <i class="fa-regular fa-folder-open"></i>
+                        <p>No hay archivos cargados en el sistema.</p>
+                    </div>
+                </div>
+
+                <hr class="my-4" style="border-color: #eee;">
+
+                <h5 class="section-subtitle mb-3">Subir nuevo archivo</h5>
+                <form th:action="@{/admin/importar-csv}" method="post" enctype="multipart/form-data" class="mt-3">
+                    <div class="csv-status-box" id="fileNameDisplay">
+                        Podes importar hechos desde archivos csv con más de 10.000 entradas
+                    </div>
+                    <input type="file" id="csvInput" name="file" accept=".csv" hidden onchange="updateFileName()">
+                    <div class="d-flex gap-2">
+                        <label for="csvInput" class="btn-import-csv">
+                            <i class="fa-solid fa-folder-open me-2"></i> Seleccionar
+                        </label>
+
+                        <button type="submit" id="btnSubmit" class="btn-confirm-upload" disabled>
+                            <i class="fa-solid fa-cloud-arrow-up me-2"></i> Subir Archivo
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="import-card mt-4">
+                <h3 class="import-title">Gestión de Fuentes Proxy</h3>
+                <p class="import-desc">Administra las conexiones externas y selecciona la fuente de datos activa.</p>
+
+                <div class="mb-4">
+                    <h5 class="section-subtitle">Fuente Activa</h5>
+                    <div class="active-source-box d-flex align-items-center justify-content-between">
+                        <div class="d-flex align-items-center">
+                            <div class="source-icon-box active">
+                                <i class="fa-solid fa-satellite-dish"></i>
+                            </div>
+                            <div class="ms-3">
+                    <span class="d-block fw-bold text-success"
+                          th:text="${fuenteUsada != null ? fuenteUsada.fuenteUsada : 'Ninguna'}">
+                        Nombre Fuente
+                    </span>
+                                <small class="text-muted"
+                                       th:text="${fuenteUsada != null ? 'ID Clave: ' + fuenteUsada.nombreClave : 'Sin configurar'}">
+                                    ID: metamapa_central
+                                </small>
+                            </div>
+                        </div>
+                        <span class="badge bg-success rounded-pill px-3">En Uso</span>
+                    </div>
+                </div>
+
+                <hr class="my-4" style="border-color: #eee;">
+
+                <div class="mb-4">
+                    <h5 class="section-subtitle">Fuentes Disponibles</h5>
+
+                    <div th:if="${not #lists.isEmpty(fuentesProxy)}" class="csv-list-container">
+                        <div th:each="fuente : ${fuentesProxy}" class="csv-item">
+                            <div class="d-flex align-items-center flex-grow-1">
+                                <div class="source-icon-box"
+                                     th:classappend="${fuente.esMetaMapa == 'true' ? 'metamapa-style' : ''}">
+                                    <i th:class="${fuente.esMetaMapa == 'true' ? 'fa-solid fa-globe' : 'fa-solid fa-server'}"></i>
+                                </div>
+
+                                <div class="ms-3">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="fw-medium text-dark" th:text="${fuente.nombre}">Fuente A</span>
+                                        <span th:if="${fuente.esMetaMapa == 'true'}"
+                                              class="badge bg-info text-dark"
+                                              style="font-size: 0.7rem;">MetaMapa</span>
+                                    </div>
+                                    <small class="text-muted d-block text-truncate" style="max-width: 300px;"
+                                           th:text="${fuente.url}">http://api.ejemplo.com</small>
+                                </div>
+                            </div>
+
+                            <div class="ms-3">
+                    <span th:if="${fuenteUsada != null and fuenteUsada.nombreClave == fuente.nombre}"
+                          class="text-success fw-bold small">
+                        <i class="fa-solid fa-check me-1"></i> Seleccionada
+                    </span>
+
+                                <form th:unless="${fuenteUsada != null and fuenteUsada.nombreClave == fuente.nombre}"
+                                      th:action="@{/admin/configurar-fuente}" method="post">
+                                    <input type="hidden" name="nombreClave" th:value="${fuente.nombre}">
+                                    <button type="submit" class="btn btn-sm btn-outline-primary rounded-pill">
+                                        Activar
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div th:if="${#lists.isEmpty(fuentesProxy)}" class="empty-state">
+                        <i class="fa-solid fa-network-wired"></i>
+                        <p>No hay fuentes proxy configuradas.</p>
+                    </div>
+                </div>
+
+                <hr class="my-4" style="border-color: #eee;">
+
+                <h5 class="section-subtitle mb-3">Agregar Nueva Fuente</h5>
+
+                <form th:action="@{/admin/nueva-fuente}" th:object="${creacionFuente}" method="post" class="mt-3">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <input type="text"
+                                   class="form-control"
+                                   th:field="*{nombre}"
+                                   placeholder="Nombre (ID único)"
+                                   required>
+                        </div>
+
+                        <div class="col-md-5">
+                            <input type="url"
+                                   class="form-control"
+                                   th:field="*{url}"
+                                   placeholder="URL Base (ej: http://api...)"
+                                   required>
+                        </div>
+
+                        <div class="col-md-3">
+                            <select class="form-select" th:field="*{tipoFuente}">
+                                <option value="REST">Proxy</option>
+                                <option value="METAMAPA">Instancia MetaMapa</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 text-end">
+                        <button type="submit" class="btn-import-csv border-0">
+                            <i class="fa-solid fa-plus me-2"></i> Agregar Fuente
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+
+
+        <script>
+            function updateFileName() {
+                const input = document.getElementById('csvInput');
+                const display = document.getElementById('fileNameDisplay');
+                const btnSubmit = document.getElementById('btnSubmit'); // 1. Referencia al botón
+
+                if (input.files.length > 0) {
+                    // Actualizar texto visual
+                    display.innerText = "Archivo a subir: " + input.files[0].name;
+                    display.style.color = "#155724";
+                    display.style.fontWeight = "600";
+                    display.style.backgroundColor = "#d4edda";
+                    display.style.borderColor = "#c3e6cb";
+
+                    // 2. HABILITAR EL BOTÓN (Esto es lo que faltaba)
+                    if (btnSubmit) {
+                        btnSubmit.disabled = false;       // <--- IMPORTANTE: Quita el bloqueo
+                        btnSubmit.classList.add("active"); // Opcional: Para que se vea azul fuerte
+                        btnSubmit.style.cursor = "pointer";
+                    }
+                }
+            }
+        </script>
+    </div>
+</html>

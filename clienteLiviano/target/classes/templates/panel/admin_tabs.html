@@ -1,0 +1,38 @@
+
+<div th:fragment="tabs(activeTab)">
+    <link rel="stylesheet" th:href="@{/css/panel-admin.css}">
+
+    <div class="mb-5">
+        <ul class="nav nav-pills custom-tabs">
+            <li class="nav-item">
+                <a class="nav-link"
+                   th:classappend="${activeTab == 'Resumen'} ? 'active' : ''"
+                   aria-current="page"
+                   th:href="@{/admin}">
+                    <i class="fa-solid fa-chart-bar me-2"></i>Resumen
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link"
+                   th:classappend="${activeTab == 'Moderación'} ? 'active' : ''"
+                   th:href="@{/admin/moderacion}">
+                    <i class="fa-solid fa-shield-halved me-2"></i>Moderación
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link"
+                   th:classappend="${activeTab == 'Colecciones'} ? 'active' : ''"
+                   th:href="@{/admin/colecciones}">
+                    <i class="fa-solid fa-boxes-stacked me-2"></i>Colecciones
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link"
+                   th:classappend="${activeTab == 'Configuración'} ? 'active' : ''"
+                   th:href="@{/admin/configuracion}">
+                    <i class="fa-solid fa-gear me-2"></i>Configuración
+                </a>
+            </li>
+        </ul>
+    </div>
+</div>

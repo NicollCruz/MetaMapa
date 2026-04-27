@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: html}">
+
+<div th:fragment="contenido">
+    <link rel="stylesheet" th:href="@{/css/contribuir.css}">
+
+    <div class="container py-5 contribuir-wrapper">
+
+        <div class="title-container">
+            <h2 class="section">¡Contribuye en MetaMapa!</h2>
+        </div>
+
+        <div class="form-card">
+            <form th:action="@{/contribuir}" method="post" enctype="multipart/form-data" th:object="${formulario}">
+
+                <h5 class="section-title">Información básica</h5>
+
+                <div class="mb-3">
+                    <label for="titulo" class="form-label">Título del hecho *</label>
+                    <input type="text"
+                           class="form-control custom-input"
+                           id="titulo"
+                           th:field="*{titulo}"
+                           th:errorclass="is-invalid"
+                           placeholder="Ej: Incendio en zona norte" >
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('titulo')}" th:errors="*{titulo}">Error</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="descripcion" class="form-label">Descripción *</label>
+                    <input type="text"
+                           class="form-control custom-input"
+                           id="descripcion"
+                           th:field="*{descripcion}"
+                           th:errorclass="is-invalid"
+                           placeholder="Detalle breve del suceso" >
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('descripcion')}" th:errors="*{descripcion}">Error</div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="categoria" class="form-label">Categoría *</label>
+                        <select class="form-select custom-input"
+                                id="categoria"
+                                th:field="*{categoriaId}"
+                                th:errorclass="is-invalid">
+                            <option value="" selected>Seleccionar categoría</option>
+                            <option th:each="cat : ${categorias}"
+                                    th:value="${cat.id}"
+                                    th:text="${cat.nombreCategoria}">Incendio</option>
+                        </select>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('categoriaId')}" th:errors="*{categoriaId}">Error</div>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label for="fecha" class="form-label">Fecha del hecho *</label>
+                        <input type="date"
+                               class="form-control custom-input"
+                               id="fecha"
+                               th:field="*{fechaAcontecimiento}"
+                               th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('fechaAcontecimiento')}" th:errors="*{fechaAcontecimiento}">Error</div>
+                    </div>
+                </div>
+
+                <h5 class="section-title mt-4">
+                    <i class="fa-solid fa-location-dot me-2"></i>Ubicación
+                </h5>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="provincia" class="form-label">Provincia *</label>
+                        <select class="form-select custom-input"
+                                id="provincia"
+                                th:field="*{provinciaId}"
+                                onchange="cargarCiudades()">
+                            <option value="">Seleccionar Provincia</option>
+                            <option th:each="prov : ${provincias}"
+                                    th:value="${prov.id}"
+                                    th:text="${prov.nombre}">Buenos Aires</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label for="ciudad" class="form-label">Ciudad / Municipio *</label>
+                        <select class="form-select custom-input"
+                                id="ciudad"
+                                th:field="*{ciudadId}"
+                                th:errorclass="is-invalid"
+                                disabled> <option value="">Seleccionar Ciudad</option>
+                        </select>
+                        <div class="invalid-feedback" th:errors="*{ciudadId}">Error</div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Coordenadas geográficas (Opcional)</label>
+                    <p class="text-muted small mb-2">Si ingresas una, debes ingresar la otra.</p>
+
+                    <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger py-2 mb-2">
+                        <i class="fa-solid fa-triangle-exclamation me-2"></i>
+                        <span th:each="err : ${#fields.globalErrors()}" th:text="${err}">Error global</span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-2">
+                            <label for="latitud" class="form-label small text-muted">Latitud</label>
+                            <input type="number" step="any"
+                                   class="form-control custom-input"
+                                   id="latitud"
+                                   th:field="*{latitud}"
+                                   th:errorclass="is-invalid"
+                                   placeholder="-34.6037">
+                            <div class="invalid-feedback" th:errors="*{latitud}">Error</div>
+                        </div>
+
+                        <div class="col-md-6 mb-2">
+                            <label for="longitud" class="form-label small text-muted">Longitud</label>
+                            <input type="number" step="any"
+                                   class="form-control custom-input"
+                                   id="longitud"
+                                   th:field="*{longitud}"
+                                   th:errorclass="is-invalid"
+                                   placeholder="-58.3816">
+                            <div class="invalid-feedback" th:errors="*{longitud}">Error</div>
+                        </div>
+                    </div>
+                </div>
+
+                <h5 class="section-title mt-4">Contenido multimedia</h5>
+                <p class="text-muted small mb-2">Archivos multimedia (opcional)</p>
+
+                <div class="upload-area mb-4">
+                    <input type="file" name="archivo" class="file-input-hidden" accept="image/*,video/*">
+                    <i class="fa-solid fa-arrow-up-from-bracket upload-icon"></i>
+                </div>
+                <div id="preview" class="mt-3 text-center"></div>
+
+                <div class="d-flex justify-content-between align-items-center mt-5">
+                    <button type="submit" class="btn btn-dark btn-lg w-100 me-3" style="border-radius: 8px;">Subir hecho</button>
+                    <a th:href="@{/}" class="text-decoration-none text-dark fw-bold px-3">Cancelar</a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+    <script th:src="@{/js/contribuir.js}"></script>
+</div>
+</html>

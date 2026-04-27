@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html th:replace="~{layout/base :: html}" lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">>
+
+<div th:fragment="contenido">
+
+    <link rel="stylesheet" th:href="@{/css/index.css}">
+    <link rel="stylesheet" th:href="@{/css/estilos-en-comun.css}">
+
+    <div class="hero-section">
+        <div class="hero-content">
+            <h1 class="hero-title">MetaMapa</h1>
+            <p class="hero-subtitle">
+                MetaMapa es una plataforma colaborativa que permite la recopilación, visibilización <br>
+                y mapeo colaborativo de eventos relevantes.
+            </p>
+
+            <div class="hero-actions">
+                <a th:href="@{/mapa}" class="btn-custom btn-primary">
+                    <i class="fa-regular fa-eye"></i> Explorar mapa
+                </a>
+                <a th:href="@{/login}" class="btn-custom btn-outline" sec:authorize="!isAuthenticated()">
+                    <i class="fa-regular fa-user"></i> Sé contribuyente
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <section class="container-custom mb-large">
+
+        <div class="section-header">
+            <h4 class="section-title">Colecciones destacadas</h4>
+            <a th:href="@{/colecciones}" class="btn-see-all">
+                Ver todas <i class="fa-solid fa-list-ul"></i>
+            </a>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4" th:each="coleccion : ${colecciones}">
+
+                <div class="card-collection">
+                    <div class="card-collection-body">
+
+                        <div>
+                            <h5 class="collection-title" th:text="${coleccion.titulo}"></h5>
+                            <p class="collection-desc" th:text="${coleccion.descripcion}"></p>
+                        </div>
+
+                        <div class="collection-footer">
+                                <span class="collection-count"
+                                      th:text="${coleccion.cantidadHechos} + ' hechos'"></span>
+
+                            <a th:href="@{/colecciones/{handle}(handle=${coleccion.handle})}"
+                               class="btn-icon-arrow">
+                                Ver más <i class="fa-solid fa-arrow-right"></i>
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <section class="container-custom mb-large">
+
+        <div class="section-header">
+            <h4 class="section-title">Hechos destacados</h4>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4" th:each="hecho : ${hechos}">
+
+                <a class="card-hecho" th:href="@{/hechos/{id}(id=${hecho.idHecho})}">
+
+                    <div class="card-media">
+                        <img th:if="${hecho.tipoMultimedia == 'IMAGEN'}"
+                             th:src="@{/multimedia/{n}(n=${hecho.contenidoMultimedia})}"
+                             class="media-item"
+                             alt="Imagen del hecho">
+
+                        <video th:if="${hecho.tipoMultimedia == 'VIDEO'}" controls class="media-item">
+                            <source th:src="@{/multimedia/{n}(n=${hecho.contenidoMultimedia})}" type="video/mp4">
+                            Tu navegador no soporta video.
+                        </video>
+
+                        <img th:unless="${hecho.tipoMultimedia == 'IMAGEN' or hecho.tipoMultimedia == 'VIDEO'}"
+                             th:src="@{/multimedia/imagen_default.jpg}"
+                             class="media-item"
+                             alt="Imagen no disponible">
+                    </div>
+
+                    <div class="card-content">
+                        <h5 class="card-titulo"
+                            th:text="${hecho.titulo}"
+                            th:title="${hecho.titulo}"></h5>
+
+                        <p class="card-descripcion"
+                           th:text="${hecho.descripcion}"></p>
+                    </div>
+                </a>
+
+            </div>
+        </div>
+    </section>
+</div>
+</html>

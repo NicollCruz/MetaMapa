@@ -1,0 +1,16 @@
+
+     /* Estilos para el contenedor de la tarjeta, forzando un ancho máximo */
+ .registration-card {
+     max-width: 400px;
+     width: 100%;
+ }
+/* Estilos para el círculo gris del ícono de usuario */
+.icon-circle {
+    background-color: #D9D9D9;
+    width: 75px;
+    height: 75px;
+}
+/* Estilos para el tamaño del ícono dentro del círculo */
+.icon-circle i {
+    font-size: 37.5px;
+}

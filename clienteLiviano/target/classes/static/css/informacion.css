@@ -1,0 +1,125 @@
+body {
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background-color: #f9fafa;
+    color: #333;
+}
+
+.main-content-container {
+    max-width: 1320px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+/* --- Estilos de las Pestañas (Botones) --- */
+.tabs-wrapper {
+    /* No necesitamos mucho aquí por ahora */
+}
+
+.tabs-header {
+    display: flex;
+    justify-content: center; /* Centrar las pestañas */
+    gap: 10px;
+    margin-bottom: 30px;
+    border-bottom: 1px solid #e0e0e0; /* Línea sutil debajo de las pestañas */
+    padding-bottom: 10px;
+}
+
+.tab-btn {
+    background: none;
+    border: none;
+    padding: 12px 25px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #7f8c8d; /* Color gris para inactivos */
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border-radius: 30px; /* Botones redondeados tipo "píldora" */
+    display: flex;
+    align-items: center;
+    gap: 8px; /* Espacio entre icono y texto */
+}
+
+.tab-btn i {
+    font-size: 1.1rem;
+}
+
+.tab-btn:hover {
+    color: #007bff;
+    background-color: rgba(0, 123, 255, 0.05); /* Fondo azul muy sutil al pasar mouse */
+}
+
+/* Estilo para la pestaña activa */
+.tab-btn.active {
+    color: #fff;
+    background-color: #007bff; /* Azul vibrante para el activo */
+    box-shadow: 0 4px 10px rgba(0, 123, 255, 0.3); /* Sombra azul suave */
+}
+
+
+/* --- Estilos de la Tarjeta de Contenido (El estilo del ejemplo) --- */
+
+/* Esta clase le da el estilo de "tarjeta" que querías */
+.card-styled {
+    background: #ffffff;
+    border-radius: 16px; /* Bordes muy redondeados como el ejemplo */
+    padding: 40px;
+    /* La magia: una sombra suave y difuminada y un borde muy sutil */
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    border: 1px solid #f0f2f5;
+}
+
+.contenido-tab h3 {
+    margin-top: 0;
+    color: #2c3e50;
+    font-size: 1.8rem;
+    margin-bottom: 20px;
+}
+
+.contenido-tab p {
+    font-size: 1.1rem;
+    line-height: 1.7;
+    color: #555;
+    margin-bottom: 15px;
+}
+
+/* Detalles extra para que se vea bien */
+.small-text {
+    font-size: 0.9rem;
+    color: #999;
+}
+
+.contact-info-box {
+    margin-top: 25px;
+    background-color: #f8f9fa;
+    padding: 20px;
+    border-radius: 12px;
+    border-left: 4px solid #007bff; /* Línea azul decorativa a la izquierda */
+}
+
+.contact-info-box p {
+    margin-bottom: 10px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Animación simple para que aparezca suavemente */
+.animated {
+    animation-duration: 0.5s;
+    animation-fill-mode: both;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+.fadeIn {
+    animation-name: fadeIn;
+}

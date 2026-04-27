@@ -1,0 +1,148 @@
+.panel-contribuyente .section-title {
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.status-card {
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 0 5px rgba(0,0,0,0.1);
+}
+
+.status-card.aprobado { border-left: 5px solid #28a745; }
+.status-card.pendiente { border-left: 5px solid #ffc107; }
+.status-card.rechazado { border-left: 5px solid #dc3545; }
+
+.status-count {
+    font-size: 32px;
+    font-weight: bold;
+}
+
+.status-label {
+    font-size: 14px;
+    color: #666;
+}
+
+.hecho-card {
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.hecho-card h5 {
+    font-size: 18px;
+    margin-bottom: 10px;
+}
+
+.hecho-info {
+    list-style: none;
+    padding: 0;
+    font-size: 14px;
+    color: #444;
+}
+
+.hecho-info li {
+    margin-bottom: 5px;
+}
+
+.estado .badge {
+    font-size: 13px;
+    padding: 5px 10px;
+}
+
+.motivo-rechazo {
+    background-color: #f8d7da;
+    padding: 10px;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+.editable-note {
+    font-size: 13px;
+    color: #555;
+}
+
+.acciones .btn {
+    font-size: 13px;
+}
+
+.badge-verde {
+    background-color: #4CAF50;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+}
+
+.badge-amarillo {
+    background-color: #FFC107;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+}
+
+.badge-naranja {
+    background-color: #e4711c;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+}
+
+
+.badge-rojo {
+    background-color: #F44336;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+}
+
+.badge-azul {
+    background-color: #0b36fa;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+}
+
+.editable-label {
+    color: #4CAF50;
+    font-weight: bold;
+}
+
+.no-editable-label {
+    color: #F44336;
+    font-weight: bold;
+}
+
+/* Estilos para la caja de sugerencias */
+.sugerencia-box {
+    background-color: #f0f4ff; /* Azul muy suave */
+    border-left: 4px solid #0b36fa; /* Mismo azul que tu badge-azul */
+    border-radius: 4px;
+    padding: 12px 15px;
+    color: #333;
+    font-size: 14px;
+}
+
+.sugerencia-box .sugerencia-titulo {
+    display: block;
+    font-weight: bold;
+    color: #0b36fa; /* Azul oscuro */
+    font-size: 12px;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+    letter-spacing: 0.5px;
+}
+
+.sugerencia-box .sugerencia-texto {
+    color: #444;
+    line-height: 1.4;
+}
+
+/* Opcional: Ajuste para el icono si usas FontAwesome */
+.sugerencia-box i {
+    color: #0b36fa !important; /* Forza el color del icono */
+    font-size: 16px;
+}

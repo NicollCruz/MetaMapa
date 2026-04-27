@@ -1,0 +1,83 @@
+<html th:replace="~{layout/base :: html}" lang="es">
+<div th:fragment="contenido">
+
+    <link rel="stylesheet" th:href="@{/css/colecciones.css}">
+    <link rel="stylesheet" th:href="@{/css/estilos-en-comun.css}">
+
+    <section class="contenedor-general">
+
+        <div class="back-arrow">
+            <a href="javascript:history.back()" class="link-navegacion-atras">
+                <i class="fa-solid fa-arrow-left"></i> Volver
+            </a>
+        </div>
+
+        <h2 class="titulo-pagina">Colecciones disponibles</h2>
+
+        <div class="row g-4">
+            <div class="col-md-4" th:each="coleccion : ${colecciones}">
+                <div class="card-collection">
+                    <div class="card-collection-body">
+                        <div>
+                            <h5 class="collection-title" th:text="${coleccion.titulo}"></h5>
+                            <p class="collection-desc" th:text="${coleccion.descripcion}"></p>
+                        </div>
+                        <div class="collection-footer">
+                            <span class="collection-count" th:text="${coleccion.getCantidadHechos()} + ' hechos'"></span>
+                            <a th:href="@{/colecciones/{handle}(handle=${coleccion.handle})}"
+                               class="btn-icon-arrow">
+                                Ver más <i class="fa-solid fa-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="pagination mt-4 d-flex justify-content-center" th:if="${totalPages > 1}">
+            <nav aria-label="Navegación de colecciones">
+                <ul class="pagination">
+
+                    <li class="page-item" th:if="${pageNumbers.get(0) > 0}">
+                        <a class="page-link"
+                           th:href="@{/colecciones(page=0)}">1...</a>
+                    </li>
+
+                    <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/colecciones(page=${currentPage - 1})}"
+                           aria-label="Anterior">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+
+                    <li class="page-item"
+                        th:each="i : ${pageNumbers}"
+                        th:classappend="${i == currentPage} ? 'active'">
+                        <a class="page-link"
+                           th:href="@{/colecciones(page=${i})}"
+                           th:text="${i + 1}">
+                            1
+                        </a>
+                    </li>
+
+                    <li class="page-item" th:classappend="${currentPage + 1 >= totalPages} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/colecciones(page=${currentPage + 1})}"
+                           aria-label="Siguiente">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+
+                    <li class="page-item" th:if="${pageNumbers.get(pageNumbers.size() - 1) < totalPages - 1}">
+                        <a class="page-link"
+                           th:href="@{/colecciones(page=${totalPages - 1})}"
+                           th:text="'...' + ${totalPages}"></a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+
+    </section>
+</div>
+</html>

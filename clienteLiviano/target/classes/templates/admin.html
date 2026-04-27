@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: html}">
+
+<div th:fragment="contenido">
+    <link rel="stylesheet" th:href="@{/css/panel-admin.css}">
+
+    <div class="container py-5 panel-wrapper">
+
+        <a href="#" class="text-decoration-none text-dark d-block mb-4" onclick="history.back()">
+            <i class="fa-solid fa-arrow-left me-2"></i> Volver
+        </a>
+
+        <h2 class="section-title">Panel de Administración</h2>
+        <p class="text-muted mb-4">Gestiona contenido, usuarios y configuraciones de MetaMapa</p>
+
+        <div th:replace="~{panel/admin_tabs :: tabs('Resumen')}"></div>
+
+        <div class="row g-4">
+
+            <div class="row-lg-8">
+                <div class="row g-4 metric-grid mb-4">
+                    <div class="col-md-6">
+                        <div class="metric-card new-style d-flex align-items-center justify-content-between p-4">
+                            <div>
+                                <div class="metric-label">Usuarios</div>
+                                <div class="metric-value" th:text="${cantidadUsuarios}"></div>
+
+                            </div>
+                            <i class="metric-icon fa-solid fa-user-group new-user-icon"></i>
+                        </div>
+                    </div>
+
+
+                    <div class="col-md-6">
+                        <div class="metric-card new-style d-flex align-items-center justify-content-between p-4">
+                            <div>
+                                <div class="metric-label">Hechos</div>
+                                <div class="metric-value" th:text="${cantidadHechos}"></div>
+                            </div>
+                        <i class="metric-icon fa-solid fa-file-lines"></i>
+                        </div>
+                    </div>
+                 </div>
+                <div class="row g-4 metric-grid mb-4">
+                    <div class="col-md-6">
+                        <div class="metric-card new-style pending d-flex align-items-center justify-content-between p-4">
+                            <div>
+                                <div class="metric-label">Pendientes de aprobación</div>
+                                <div class="metric-value" th:text="${cantidadHechosPendientes}"></div>
+                            </div>
+                            <i class="metric-icon fa-solid fa-clock"></i>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="metric-card new-style d-flex align-items-center justify-content-between p-4">
+                            <div>
+                                <div class="metric-label">Colecciones</div>
+                                <div class="metric-value" th:text="${cantidadColecciones}"></div>
+                            </div>
+                            <i class="metric-icon fa-solid fa-folder"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="row g-4 metric-grid mb-4">
+                    <div class="col-md-12">
+                        <div class="metric-card new-style delete-requests d-flex align-items-center justify-content-between p-4">
+                            <div>
+                                <div class="metric-label">Solicitudes de eliminación</div>
+                                <div class="metric-value" th:text="${cantidadSolicitudesEliminacion}"></div>
+                            </div>
+                            <i class="metric-icon fa-solid fa-trash-can"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

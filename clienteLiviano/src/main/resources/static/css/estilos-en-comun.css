@@ -1,0 +1,203 @@
+{/* ESTILOS DE LAS CARD DE COLECCIONES */}
+.card-collection {
+    height: 100%;
+    width: 100%;
+    background-color: #fff;
+    border: 1px solid rgba(0,0,0,0.125);
+    border-radius: 0.375rem;
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card-collection:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 .5rem 1rem rgba(0,0,0,.15);
+}
+
+.card-collection-body {
+    padding: 1.5rem;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between; /* Empuja el footer hacia abajo */
+}
+
+.collection-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+}
+
+.collection-desc {
+    color: #212529;
+    margin-bottom: 1.5rem;
+
+    /* Truncado a 3 líneas */
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.collection-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #f0f0f0;
+    padding-top: 1rem;
+    margin-top: auto;
+}
+
+.collection-count {
+    color: #6c757d; /* text-muted */
+    font-size: 0.9rem;
+}
+
+/* Botón "Ver más" */
+.btn-icon-arrow {
+    background-color: #212529;
+    color: #fff;
+    text-decoration: none;
+    padding: 0.375rem 0.75rem;
+    border-radius: 0.25rem;
+    font-size: 0.9rem;
+    transition: background-color 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+.btn-icon-arrow:hover {
+    background-color: #000;
+    color: #fff;
+}
+
+.back-arrow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+{/* ESTILOS DE LAS CARD DE HECHOS */}
+.card-hecho {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    width: 100%;
+    background-color: #fff;
+    border: 1px solid rgba(0,0,0,0.125);
+    border-radius: 0.375rem;
+    text-decoration: none;
+    color: inherit;
+    box-shadow: 0 .125rem .25rem rgba(0,0,0,.075);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card-hecho:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 .5rem 1rem rgba(0,0,0,.15);
+    color: inherit;
+}
+
+.card-media {
+    height: 220px;
+    width: 100%;
+    overflow: hidden;
+    background-color: #f8f9fa; /* más suave que #e9ecef */
+    border-top-left-radius: 0.375rem;
+    border-top-right-radius: 0.375rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #6c757d;
+    font-size: 0.9rem;
+    font-style: italic;
+}
+
+.media-item {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+}
+
+.card-content {
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+}
+
+.card-titulo {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.4em;
+}
+
+.card-descripcion {
+    margin-bottom: 1rem;
+    color: #212529; /* más fuerte que gris */
+    display: -webkit-box;
+    -webkit-line-clamp: 3; /* máximo 3 líneas */
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+{/* ESTILOS DEL DE LA FLECHA DE NAVEGACIÓN ANTERIOR */}
+
+.link-navegacion-atras {
+    text-decoration: none;
+    color: #212529;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 500;
+    transition: color 0.2s ease;
+}
+
+.contenedor-general {
+    max-width: 1320px;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 1.5rem 0.75rem 3rem;
+}
+
+{/* ESTILOS DEL DE LA FLECHA DE NAVEGACIÓN SIGUIENTE */}
+.next-arrow {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    margin-top: 1.5rem;
+    margin-bottom: 0.25rem;
+}
+
+.link-navegacion-siguiente {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    color: #212529;
+    text-decoration: none;
+    padding: 0.5rem 1rem;
+    transition: all 0.3s ease;
+}
+
+
+.link-navegacion-siguiente:hover {
+    color: #212529;
+    transform: translateX(5px);
+}
+
+{/* ESTILOS DE LOS TÍTULOS DE LAS PÁGINAS -> LISTA DE COLECCIONES, LISTA DE HECHOS POR COLECCIÓN, DETALLE HECHO */}
+.titulo-pagina {
+    font-weight: 600;
+    text-align: center;
+    margin-bottom: 3rem;
+    color: #212529;
+}

@@ -1,0 +1,138 @@
+<html th:replace="~{layout/base :: html}" lang="es">
+<head>
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+</head>
+<div th:fragment="contenido">
+
+    <link rel="stylesheet" th:href="@{/css/ver-hecho.css}">
+    <link rel="stylesheet" th:href="@{/css/estilos-en-comun.css}">
+
+    <section class="contenedor-general">
+
+        <div class="back-arrow">
+            <a href="javascript:history.back()" class="link-navegacion-atras">
+                <i class="fa-solid fa-arrow-left"></i> Volver
+            </a>
+        </div>
+
+        <h2 class="titulo-pagina" th:text="${hecho.titulo}"></h2>
+
+        <p class="categoria_hecho" th:text="${hecho.categoria}"></p>
+
+        <div class="contenedor-hecho">
+
+            <div class="galeria">
+
+                <div class="imagen-principal">
+
+                    <img th:if="${hecho.tipoMultimedia == 'IMAGEN'}"
+                         th:src="@{/multimedia/{n}(n=${hecho.contenidoMultimedia})}"
+                         th:alt="${hecho.titulo}"
+                         class="media-item">
+
+                    <video th:if="${hecho.tipoMultimedia == 'VIDEO'}" controls class="media-item">
+                        <source th:src="@{/multimedia/{n}(n=${hecho.contenidoMultimedia})}" type="video/mp4">
+                        Tu navegador no soporta video.
+                    </video>
+
+                    <img th:unless="${hecho.tipoMultimedia == 'IMAGEN' or hecho.tipoMultimedia == 'VIDEO'}"
+                         th:src="@{/multimedia/imagen_default.jpg}"
+                         alt="Imagen no disponible"
+                         class="media-item">
+
+                </div>
+
+                <div class="columna-informacion">
+                    <div class="tarjeta-informacion">
+
+                        <h3 class="titulo-informacion">
+                            <i class="fa-solid fa-circle-info"></i> Detalles
+                        </h3>
+
+                        <div class="fila-info">
+                            <div class="icono-fila">
+                                <i class="fa-solid fa-location-dot"></i>
+                            </div>
+                            <div class="datos-fila">
+                                <span class="etiqueta-info">Ubicación</span>
+                                <span class="valor-info" th:text="${hecho.latitud + ', ' + hecho.longitud}"></span>
+                            </div>
+                        </div>
+
+                        <div class="fila-info">
+                            <div class="icono-fila">
+                                <i class="fa-solid fa-user"></i>
+                            </div>
+                            <div class="datos-fila">
+                                <span class="etiqueta-info">Publicado por</span>
+                                <span class="valor-info" th:text="${hecho.nombreUsuario}"></span>
+                            </div>
+                        </div>
+
+                        <div class="fila-info">
+                            <div class="icono-fila">
+                                <i class="fa-solid fa-cloud-arrow-up"></i>
+                            </div>
+                            <div class="datos-fila">
+                                <span class="etiqueta-info">Subido el</span>
+                                <span class="valor-info" th:text="${hecho.fechaModificacion ?: 'Sin fecha'}"></span>
+                            </div>
+                        </div>
+
+                        <div class="fila-info">
+                            <div class="icono-fila">
+                                <i class="fa-regular fa-calendar-check"></i>
+                            </div>
+                            <div class="datos-fila">
+                                <span class="etiqueta-info">Ocurrió el</span>
+                                <span class="valor-info" th:text="${hecho.fechaAcontecimiento}"></span>
+                            </div>
+                        </div>
+
+                        <div class="fila-info">
+                            <div class="icono-fila">
+                                <i class="fa-solid fa-box-archive"></i>
+                            </div>
+                            <div class="datos-fila">
+                                <span class="etiqueta-info">Fuente de Origen</span>
+                                <span class="valor-info" th:text="${hecho.nombreFuente}"></span>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Descripción -->
+            <div class="contenedor-descripcion">
+                <div class="tarjeta-descripcion">
+                    <p class="titulo-descripcion">Descripción:</p>
+                    <p class="texto-descripcion" th:text="${hecho.descripcion}"></p>
+                </div>
+            </div>
+
+            <!-- Botón eliminación -->
+            <div class="contenedor-eliminar">
+                <button type="button"
+                        class="boton-eliminar btn btn-primary"
+                        onclick="abrirSwalEliminar()">
+                    Solicitar eliminación <i class="fa-solid fa-trash-can"></i>
+                </button>
+            </div>
+
+        </div>
+
+        <form id="formSolicitudBaja"
+              th:action="@{'/hechos/' + ${hecho.idHecho} + '/solicitudes'}"
+              method="post"
+              style="display: none;">
+
+            <input type="hidden" id="inputMotivoHidden" name="solicitud.descripcion">
+        </form>
+
+    </section>
+    <script th:src="@{/js/modalSolicitudBaja.js}"></script>
+</div>
+</html>

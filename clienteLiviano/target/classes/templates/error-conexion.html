@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: html}">
+<div th:fragment="contenido">
+    <div class="container text-center py-5">
+        <!-- Icono de advertencia -->
+        <div class="rounded-circle bg-light d-flex justify-content-center align-items-center mx-auto mb-4"
+             style="width: 120px; height: 120px;">
+            <i class="fa-solid fa-wifi text-danger" style="font-size: 60px;"></i>
+        </div>
+
+        <!-- Título del error -->
+        <h1 class="display-4 fw-bold">Error de conexión</h1>
+
+        <!-- Mensaje descriptivo -->
+        <p class="fs-4 text-muted">
+            No se pudo cargar una de las fuentes externas necesarias para la aplicación.
+        </p>
+        <p class="text-muted">
+            Verifica tu conexión a internet o intenta nuevamente más tarde.
+        </p>
+
+        <!-- Botones de acción -->
+        <div class="mt-4 d-flex justify-content-center gap-3">
+            <a th:href="@{/}" class="btn btn-dark">
+                <i class="fa-solid fa-house"></i> Ir al inicio
+            </a>
+            <a th:href="@{/contacto}" class="btn btn-outline-dark">
+                <i class="fa-regular fa-envelope"></i> Contactar soporte
+            </a>
+        </div>
+    </div>
+</div>
+</html>

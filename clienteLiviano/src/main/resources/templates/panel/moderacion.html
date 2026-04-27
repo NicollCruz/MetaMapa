@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: html}">
+
+<div th:fragment="contenido">
+    <link rel="stylesheet" th:href="@{/css/panel-moderacion.css}">
+
+    <div class="container py-5 panel-wrapper">
+
+        <a href="#" class="text-decoration-none text-dark d-block mb-4" onclick="history.back()">
+            <i class="fa-solid fa-arrow-left me-2"></i> Volver
+        </a>
+
+        <h2 class="section-title">Panel de Administración</h2>
+        <p class="text-muted mb-4">Gestiona contenido, usuarios y configuraciones de MetaMapa</p>
+
+        <div th:replace="~{/panel/admin_tabs :: tabs('Moderación')}"></div>
+
+        <!-- 1. HECHOS PENDIENTES DE APROBACIÓN -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h3 class="card-title h5 fw-bold">Hechos Pendientes de Aprobación</h3>
+                <p class="card-text text-muted mb-4">Revisa y modera los hechos emitidos por los usuarios</p>
+
+                <div class="overflow-x-auto scrollable-table-wrapper">
+                    <table class="w-full table">
+                        <thead>
+                        <tr>
+                            <th class="w-2/5 text-center">Título</th>
+                            <th class="w-1/5 text-center">Usuario</th>
+                            <th class="w-1/10 text-center">Categoría</th>
+                            <th class="w-1/10 text-center">Fecha</th>
+                            <th class="w-1/5 text-center">Acciones</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+
+                            <tr th:each="hecho : ${hechosPendientes}">
+                                <td th:text="${hecho.titulo}"></td>
+                                <td th:text="${hecho.nombreUsuario}"></td>
+                                <td> <span class="category-tag" th:text="${hecho.categoria}"></span></td>
+                                <td style="white-space: nowrap;" th:text="${hecho.fechaAcontecimiento}"></td>
+                                <td>
+                                    <div class="d-flex gap-2 justify-content-center">
+                                     <!-- Botones de Aprobación/Rechazo/Ver -->
+                                    <button class="action-button approve-btn"
+                                            th:data-id="${hecho.idHecho}"
+                                            title="Aprobar Hecho">
+                                        <i class="fa-solid fa-check"></i>
+                                    </button>
+                                    <button class="action-button reject-btn"
+                                            th:data-id="${hecho.idHecho}"
+                                            title="Rechazar Hecho">
+                                        <i class="fa-solid fa-xmark"></i>
+                                    </button>
+                                    <button class="action-button view-btn"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#detalleModal"
+                                            th:data-id="${hecho.idHecho}"
+
+                                            th:data-titulo="${hecho.titulo}"
+                                            th:data-descripcion="${hecho.descripcion}"
+                                            th:data-categoria="${hecho.categoria}"
+                                            th:data-latitud="${hecho.latitud}"
+                                            th:data-longitud="${hecho.longitud}"
+                                            th:data-fecha-acontecimiento="${hecho.fechaAcontecimiento}"
+                                            th:data-fecha-creacion="${hecho.fechaModificacion}"
+                                            th:data-nombre-usuario="${hecho.nombreUsuario}"
+                                            th:data-tipo-multimedia="${hecho.tipoMultimedia}"
+                                            th:data-contenido-multimedia-path="${hecho.contenidoMultimedia}"
+                                            title="Ver Detalle">
+                                        Ver
+                                    </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal para ver detalle de Hechos nuevos -->
+        <div class="modal fade" id="detalleModal" tabindex="-1" aria-labelledby="detalleModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header border-0 pb-0">
+                        <span id="modalCategoriaBadge" class="badge bg-warning text-dark me-2">Categoría</span>
+                        <h5 class="modal-title fw-bold" id="modalTitulo">Título del Hecho</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body pt-2">
+                        <div class="row g-4">
+                            <div class="col-md-8">
+                                <div id="modalMultimediaContainer" class="bg-light rounded d-flex justify-content-center align-items-center mb-3" style="height: 250px; border: 2px dashed #ccc;">
+                                    <div id="modalPlaceholder">
+                                        <i class="fa-solid fa-camera fa-3x text-secondary"></i>
+                                        <span class="ms-2 text-secondary">No hay multimedia disponible</span>
+                                    </div>
+
+                                    <img id="modalImagen" class="d-none w-100 h-100" style="object-fit: contain;" alt="Imagen del hecho" src="">
+
+                                    <video id="modalVideo" class="d-none w-100 h-100" controls style="object-fit: contain;">
+                                        <source id="modalVideoSource" type="video/mp4">
+                                        Tu navegador no soporta video.
+                                    </video>
+                                </div>
+
+                                <div class="card shadow-sm">
+                                    <div class="card-body">
+                                        <h6 class="fw-bold">Descripción:</h6>
+                                        <p id="modalDescripcion" class="card-text text-muted">Cargando descripción...</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="card shadow-sm h-100">
+                                    <div class="card-body">
+                                        <h6 class="text-primary mb-3"><i class="fa-solid fa-circle-info me-2"></i>DETALLES</h6>
+
+                                        <div class="mb-3">
+                                            <small class="text-muted d-block fw-bold">UBICACIÓN</small>
+                                            <span id="modalUbicacion">Cargando...</span>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <small class="text-muted d-block fw-bold">SUBIDO EL</small>
+                                            <i class="fa-regular fa-calendar me-1 text-muted"></i>
+                                            <span id="modalFechaAcontecimiento">-</span>
+                                        </div>
+                                        <div class="mb-3">
+                                            <small class="text-muted d-block fw-bold">CREADO EL</small>
+                                            <i class="fa-solid fa-clock-rotate-left me-1 text-muted"></i>
+                                            <span id="modalFechaCreacion">-</span>
+                                        </div>
+                                        <div class="mb-3">
+                                            <small class="text-muted d-block fw-bold">USUARIO</small>
+                                            <i class="fa-solid fa-user me-1 text-muted"></i>
+                                            <span id="modalNombreUsuario">-</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. SOLICITUDES DE ELIMINACIÓN -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h3 class="card-title h5 fw-bold">Solicitudes de eliminación</h3>
+                <p class="card-text text-muted mb-4">Revisa y modera las solicitudes emitidas por los usuarios</p>
+
+                <div class="overflow-auto" style="max-height: 400px;">
+
+                    <div th:each="solicitud : ${solicitudesEliminacion}" class="card mb-3 border-secondary-subtle">
+                        <div class="card-body p-3">
+                            <h4 class="card-title h6 fw-bold mb-1" th:text="${solicitud.hecho.titulo}">Título del Hecho a eliminar</h4>
+
+                            <p class="card-subtitle text-muted small mb-2">
+                                Solicitud emitida por: <span th:text="${solicitud.nombreDenunciante}">Usuario</span>
+                            </p>
+
+<!--                            <p class="card-text small mb-3">-->
+<!--                                <span class="fw-semibold">Motivo:</span>-->
+<!--                                <span th:text="${solicitud.descripcion}">La descripción no coincide con los registros oficiales documentados....</span>-->
+<!--                            </p>-->
+                            <p class="card-text small mb-3">
+                                <span class="fw-semibold">Motivo:</span>
+                                <span class="js-truncate-caracteres"
+                                      th:text="${solicitud.descripcion}">
+                                    La descripción completa del motivo que luego se cortará con JS...
+                                </span>
+                            </p>
+
+                            <div class="d-flex gap-2">
+
+                                <button class="btn btn-danger btn-sm"
+                                        data-bs-toggle="modal" data-bs-target="#AprobarSolicitudModal"
+                                        th:data-id-solicitud="${solicitud.idSolicitud}"> Eliminar hecho
+                                </button>
+
+                                <button class="btn btn-secondary btn-sm"
+                                        data-bs-toggle="modal"  data-bs-target="#RechazoSolicitudModal"
+                                        th:data-id-solicitud="${solicitud.idSolicitud}"> Rechazar solicitud
+                                </button>
+
+                                <button class="btn btn-outline-secondary btn-sm"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#detalleSolicitudModal"
+
+                                        th:data-id-solicitud="${solicitud.idSolicitud}"
+                                        th:data-descripcion-solicitud="${solicitud.descripcion}"
+                                        th:data-nombre-denunciante="${solicitud.nombreDenunciante}"
+
+                                        th:data-hecho-titulo="${solicitud.hecho.titulo}"
+                                        th:data-hecho-descripcion="${solicitud.hecho.descripcion}"
+                                        th:data-hecho-categoria="${solicitud.hecho.categoria}"
+                                        th:data-hecho-fecha="${solicitud.hecho.fechaAcontecimiento}"
+                                        th:data-hecho-latitud="${solicitud.hecho.latitud}"
+                                        th:data-hecho-longitud="${solicitud.hecho.longitud}"
+                                        th:data-hecho-fecha-creacion="${solicitud.hecho.fechaModificacion}"
+                                        th:data-hecho-nombre-usuario="${solicitud.hecho.nombreUsuario}"
+                                        th:data-hecho-tipo-multimedia="${solicitud.hecho.tipoMultimedia}"
+                                        th:data-hecho-contenido-multimedia-path="${solicitud.hecho.contenidoMultimedia}">
+                                    Ver solicitud
+                                </button>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal para ver de detalle Solicitudes -->
+        <div class="modal fade" id="detalleSolicitudModal" tabindex="-1" aria-labelledby="detalleSolicitudModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold" id="detalleSolicitudModalLabel">
+                            <i class="fa-solid fa-file-alt me-2"></i> Detalle de Solicitud
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body" id="detalleSolicitudModalBody">
+                        <p class="text-center text-primary fw-bold">
+                            <i class="fa-solid fa-spinner fa-spin me-2"></i> Cargando detalle de la solicitud...
+                        </p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal para aceptar solicitud-->
+        <div class="modal fade" id="AprobarSolicitudModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow-lg rounded-4 p-3">
+                    <div class="modal-body text-center">
+                        <div class="modal-icon-circle border-danger text-danger mb-4">
+                            <i class="fa-solid fa-trash-can"></i> </div>
+                        <p class="text-muted mb-4 small">¿Estás seguro de que deseas eliminar este hecho de forma permanente?</p>
+                        <div class="d-flex gap-2 justify-content-center w-100">
+                            <button type="button" id="btnConfirmarAprobacion" class="btn btn-danger flex-fill fw-bold py-2 rounded-3">
+                                Eliminar
+                            </button>
+                            <button type="button" class="btn btn-secondary flex-fill fw-bold py-2 rounded-3" data-bs-dismiss="modal">
+                                Cancelar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal para rechazar solicitud-->
+        <div class="modal fade" id="RechazoSolicitudModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow-lg rounded-4 p-4">
+                    <div class="modal-body text-center p-0">
+                        <div class="modal-icon-circle border-secondary text-secondary mb-4">
+                            <i class="fa-solid fa-xmark"></i>
+                        </div>
+                        <p class="text-muted mb-4">¿Estás seguro de que deseas rechazar la solicitud?</p>
+                        <div class="d-flex gap-3 justify-content-center w-100">
+                            <button type="button" id="btnConfirmarRechazo" class="btn btn-danger flex-fill fw-bold py-2 rounded-3">
+                                Rechazar
+                            </button>
+                            <button type="button" class="btn btn-secondary flex-fill fw-bold py-2 rounded-3" data-bs-dismiss="modal">
+                                Cancelar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. HECHOS MODIFICADOS A ESPERA DE ACEPTACIÓN-->
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h3 class="card-title h5 fw-bold">Solicitudes de modificación</h3>
+                <p class="card-text text-muted mb-4">Revisa y modera las solicitudes de modificación de hechos por los usuarios</p>
+                <div class="overflow-auto" style="max-height: 400px;">
+
+                    <div th:each="hecho : ${hechosModificado}" class="card mb-3 border-secondary-subtle">
+                        <div class="card-body p-3 d-flex justify-content-between align-items-center">
+
+                            <div class="me-3">
+                                <h4 class="card-title h5 fw-bold mb-1" th:text="'Título: ' + ${hecho.tituloOrigen}">Título del Hecho</h4>
+                                <p class="card-subtitle text-muted small mb-2">
+                                    Usuario: <span th:text="${hecho.usuarioInfo}">Usuario</span>
+                                </p>
+                                <p class="card-subtitle text-muted small mb-2">
+                                    Modificación ID: <span th:text="${hecho.identificador}">ModificaciónId</span>
+                                </p>
+                            </div>
+                            <div class="flex-shrink-0">
+                                <button class="btn btn-primary ver-detalle-comparacion"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#detalleModalModificacion"
+                                        th:data-modificacion-id="${hecho.identificador}"
+                                        title="Ver Detalle">
+                                    Ver Detalle de Comparación
+                                </button>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal de ver detalle de comparacion-->
+        <div class="modal fade" id="detalleModalModificacion" tabindex="-1" aria-labelledby="detalleModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-xl modal-dialog-centered"> <div class="modal-content">
+                <div class="modal-header bg-light">
+                    <h5 class="modal-title fw-bold" id="detalleModalLabel">Revisar Solicitud de Modificación</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+                    <p class="text-center text-muted py-4" id="cargando-detalle">
+                        <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                        Cargando detalle de la modificación...
+                    </p>
+
+                    <div id="contenido-comparacion" style="display: none;">
+                    </div>
+                </div>
+
+                <div class="modal-footer justify-content-center" id="modal-footer-acciones">
+                </div>
+            </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="confirmarAceptarModal" tabindex="-1" aria-labelledby="confirmarAceptarLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow-lg rounded-4 p-3">
+                    <div class="modal-body text-center">
+                        <div class="modal-icon-circle border-success text-success mb-4">
+                            <i class="fa-solid fa-check"></i> </div>
+                        <p class="text-muted mb-4 small">¿Está seguro de ACEPTAR la modificación?</p>
+                        <p class="text-muted small">Esta acción aplicará los cambios al hecho original.</p>
+                        <div class="form-group mb-4 text-start">
+                            <label for="inputSugerenciaAceptar" class="form-label small text-muted">Sugerencia/Nota para el contribuyente (Opcional):</label>
+                            <textarea class="form-control" id="inputSugerenciaAceptar" rows="2"></textarea>
+                        </div>
+                        <div class="d-flex gap-2 justify-content-center w-100">
+                            <button type="button" class="btn btn-success btn-confirm-equal" id="btn-confirmar-aceptar" data-modificacion-id="">
+                                Aceptar
+                            </button>
+                            <button type="button" class="btn btn-secondary btn-confirm-equal" data-bs-dismiss="modal">
+                                Cancelar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="confirmarRechazarModal" tabindex="-1" aria-labelledby="confirmarRechazarLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow-lg rounded-4 p-3">
+                    <div class="modal-body text-center">
+                        <div class="modal-icon-circle border-danger text-danger mb-4">
+                            <i class="fa-solid fa-xmark"></i> </div>
+                        <div class="modal-body text-center">
+                            <p class="text-muted mb-4 small">¿Está seguro de RECHAZAR la modificación?</p>
+                            <p class="text-muted small">La propuesta será eliminada sin aplicar cambios.</p>
+                        </div>
+                        <div class="d-flex gap-2 justify-content-center w-100">
+                            <button type="button" class="btn btn-danger btn-confirm-equal" id="btn-confirmar-rechazar" data-modificacion-id="">
+                                Rechazar
+                            </button>
+                            <button type="button" class="btn btn-secondary btn-confirm-equal" data-bs-dismiss="modal">
+                                Cancelar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+    <div id="flash-messages"
+         th:if="${exito != null or error != null}"
+         th:data-exito="${exito}"
+         th:data-error="${error}"
+         style="display: none;">
+    </div>
+    <script src
+                    ="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="/js/moderacion.js"></script>
+    <script src="/js/moderacioSolicitudes.js"></script>
+    <script src="/js/moderacionModificacionHechos.js"></script>
+</div>
+</html>

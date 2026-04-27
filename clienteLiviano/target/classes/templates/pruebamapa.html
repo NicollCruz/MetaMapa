@@ -1,0 +1,40 @@
+<html th:replace="~{layout/base :: html}" lang="es">
+<div th:fragment="contenido">
+    <div class="container-fluid py-3">
+        <link rel="stylesheet" th:href="@{/css/mapa.css}">
+
+        <div class="container d-flex justify-content-between align-items-center py-2 mb-3">
+        </div>
+
+        <h1 class="h3 mb-4 ps-2 fw-bold text-secondary" th:text="${resultado}"></h1>
+
+        <div class="row g-4"> <div class="col-md-8 col-lg-9">
+            <div id="mapa" class="bg-light w-100">
+            </div>
+        </div>
+
+            <div class="col-md-4 col-lg-3">
+
+                <div class="collections-box mb-4">
+                    <h6 class="fw-bold text-dark mb-3 border-bottom pb-2">Colecciones</h6>
+
+                    <div class="d-flex justify-content-between align-items-center collection-item" th:each="coleccion : ${colecciones}">
+                        <span th:text="${coleccion.titulo}"></span>
+                        <span class="badge-counter" th:text="${coleccion.cantidadHechos}"></span>
+                    </div>
+                </div>
+
+                <h6 class="ms-1 mb-3 text-muted small fw-bold text-uppercase">Hechos Destacados</h6>
+
+                <div class="card fact-card mb-3" th:each="hecho : ${hechos}">
+                    <div class="card-body">
+                        <h6 class="card-title fw-bold text-primary" th:text="${hecho.titulo}"></h6>
+                        <p class="card-text text-muted small" th:text="${hecho.descripcion}"></p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+</html>

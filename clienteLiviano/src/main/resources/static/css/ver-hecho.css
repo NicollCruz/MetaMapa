@@ -1,0 +1,183 @@
+.contenedor-hecho {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 1320px;
+    margin: 0 auto;
+    gap: 1.5rem;
+}
+
+.categoria_hecho {
+    display: inline-block;       /* Importante: para que el fondo se ajuste al tamaño del texto */
+    background-color: #df9c06;   /* Color mostaza/dorado similar a la imagen */
+    color: #ffffff;              /* Texto blanco */
+    font-weight: 800;            /* Letra bien gruesa (Bold extra) */
+    text-transform: uppercase;   /* Fuerza el texto a mayúsculas */
+    font-size: 1rem;             /* Tamaño de fuente */
+    letter-spacing: 1px;         /* Un poquito de aire entre letras */
+
+    padding: 0.6rem 2rem;        /* Relleno: Arriba/Abajo 0.6rem, Lados 2rem */
+    border-radius: 50px;         /* Bordes redondos estilo píldora */
+
+    margin-top: 0rem;          /* Espacio respecto al título */
+    margin-bottom: 1.5rem;       /* Espacio respecto a la galería */
+
+    /* Opcional: una sombra muy suave para darle profundidad */
+    box-shadow: 0 4px 6px rgba(223, 156, 6, 0.2);
+}
+
+.galeria {
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+    align-items: stretch;
+}
+
+
+.imagen-principal {
+    flex: 1;                   /* Ocupa el espacio restante de la galería */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #f8f9fa;       /* Fondo suave si no hay imagen */
+    border-radius: 8px;     /* Recorta excedentes si fuera necesario */
+    min-height: 350px;         /* Altura mínima visual */
+    overflow: hidden;
+    max-height: 450px;
+}
+
+/* Imagen o video */
+.media-item {
+    width: auto;
+    height: 100%;
+    object-fit: cover;         /* Para llenar manteniendo proporciones */
+    border-radius: 8px;
+}
+
+
+/* --- Tarjeta de Información Estilizada --- */
+.tarjeta-informacion {
+    background: #ffffff;
+    border: 1px solid #e0e0e0; /* Borde más sutil */
+    border-radius: 8px; /* Bordes un poco más redondeados */
+    padding: 1.5rem 2rem;
+    height: 100%;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.02); /* Sombrita muy suave para dar profundidad */
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center; /* Centra el bloque de contenido verticalmente */
+    gap: 1.5rem; /* Espacio constante entre filas */
+}
+
+/* Título de la tarjeta */
+.titulo-informacion {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #0d6efd; /* Azul principal */
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-bottom: 2px solid #f0f0f0;
+    padding-bottom: 1rem;
+}
+
+/* Estructura de cada fila (Icono + Textos) */
+.fila-info {
+    display: flex;
+    align-items: center; /* Alinea icono y texto al centro verticalmente */
+    gap: 1rem;
+}
+
+/* El círculo del icono */
+.icono-fila {
+    width: 40px;
+    height: 40px;
+    background-color: #f8f9fa;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #6c757d;
+    font-size: 1.1rem;
+    flex-shrink: 0; /* Evita que el icono se aplaste */
+}
+
+/* Columna de textos */
+.datos-fila {
+    display: flex;
+    flex-direction: column;
+}
+
+/* La etiqueta (ej: "Ubicación") */
+.etiqueta-info {
+    font-size: 0.75rem;
+    color: #999;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 2px;
+    letter-spacing: 0.5px;
+}
+
+/* El valor real (ej: "-24.788...") */
+.valor-info {
+    font-size: 1.05rem;
+    color: #212529; /* Casi negro */
+    font-weight: 500;
+    line-height: 1.2;
+}
+
+/* Descripción */
+.contenedor-descripcion {
+    margin-bottom: 2rem;
+}
+
+.tarjeta-descripcion {
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 1rem;
+}
+
+.titulo-descripcion {
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.texto-descripcion {
+    line-height: 1.5;
+}
+
+/* Botón eliminar */
+.contenedor-eliminar {
+    display: flex;
+    justify-content: end;
+}
+
+.boton-eliminar {
+    background: #0d6efd;
+    color: white;
+    padding: 0.6rem 1rem;
+    border-radius: 6px;
+    text-decoration: none;
+}
+
+/* Alinear descripción con el ancho de la galería */
+.contenedor-descripcion,
+.contenedor-eliminar {
+    max-width: 1320px;     /* Igual que .contenedor-hecho */
+    margin: 0 auto;        /* Centrar */
+    width: 100%;
+}
+
+
+.boton-eliminar i {
+    margin-left: 6px;
+}
+
+.boton-eliminar:hover {
+    background: #0b5ed7;
+}

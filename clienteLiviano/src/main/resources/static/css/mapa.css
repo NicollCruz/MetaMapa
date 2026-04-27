@@ -1,0 +1,55 @@
+/* 1. Estilo del Mapa: Más alto y con bordes suaves */
+#mapa {
+    height: 75vh;          /* Ocupa el 75% del alto de la pantalla */
+    min-height: 500px;     /* Que nunca sea menos de 500px */
+    width: 100%;
+    border-radius: 16px;   /* Bordes bien redondeados */
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); /* Sombra elegante */
+    border: 1px solid rgba(0,0,0,0.05);
+    overflow: hidden;      /* Para que el mapa no se salga de los bordes redondeados */
+}
+
+/* 2. Caja de Colecciones (Reemplaza al fondo gris) */
+.collections-box {
+    background-color: #ffffff;
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    border: 1px solid #f0f0f0;
+}
+
+.collection-item {
+    padding: 0.75rem 0;
+    border-bottom: 1px solid #f5f5f5;
+    color: #555;
+    font-weight: 500;
+}
+
+.collection-item:last-child {
+    border-bottom: none;
+}
+
+.badge-counter {
+    background-color: #f8f9fa;
+    color: #2c3e50;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+/* 3. Tarjetas de Hechos */
+.fact-card {
+    border: none;
+    background-color: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border: 1px solid #f0f0f0;
+}
+
+.fact-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    cursor: pointer;
+}

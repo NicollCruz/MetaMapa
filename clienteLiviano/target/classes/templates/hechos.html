@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html th:replace="~{layout/base :: html}" lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<div th:fragment="contenido">
+
+    <link rel="stylesheet" th:href="@{/css/hechos.css}">
+    <link rel="stylesheet" th:href="@{/css/estilos-en-comun.css}">
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+
+    <section class="contenedor-general">
+
+        <div class="back-arrow">
+            <a href="javascript:history.back()" class="link-navegacion-atras">
+                <i class="fa-solid fa-arrow-left"></i> Volver
+            </a>
+        </div>
+
+        <h2 class="titulo-pagina" th:text="${coleccion.titulo}"></h2>
+
+        <div class="coleccion-header-info">
+            <p class="coleccion-descripcion" th:text="${coleccion.descripcion}"></p>
+
+            <div class="coleccion-meta">
+                <span class="badge-creador">
+                    <i class="fa-solid fa-user-shield"></i>
+                    Creado por: <strong th:text="${coleccion.nombreCreador}"></strong>
+                </span>
+
+                <div class="form-check form-switch switch-bonito">
+                    <input class="form-check-input" type="checkbox" id="toggleCurado" th:checked="${esCurado}">
+                    <label class="form-check-label" for="toggleCurado"> Curado </label>
+
+                    <button type="button"
+                            class="btn-info-ayuda"
+                            data-bs-toggle="popover"
+                            data-bs-trigger="focus"
+                            title="¿Qué es esto?"
+                            data-bs-content="La navegación curada te muestra únicamente los hechos consensuados.">
+                        <i class="fa-regular fa-circle-question"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <form id="formFiltros">
+            <div id="contenedorFiltros"></div>
+            
+            <div class="row justify-content-center">
+                <div class="col-12 col-md-6">
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-2">
+                        <button type="button" id="btnLimpiar" class="btn btn-sm btn-outline-secondary">
+                            <i class="fa-solid fa-eraser me-1"></i>Limpiar
+                        </button>
+                        <button type="button" id="btnBuscar" class="btn btn-sm shadow-sm" 
+                                style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; color: white;">
+                            <i class="fa-solid fa-magnifying-glass me-1"></i>Buscar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        <br>
+
+        <div class="row g-4">
+            <div class="col-12 text-center" th:if="${#lists.isEmpty(hechos)}">
+                <p class="text-muted">No hay hechos para mostrar en esta sección.</p>
+            </div>
+
+            <div class="col-md-4" th:each="hecho : ${hechos}">
+                <a class="card-hecho" th:href="@{/hechos/{id}(id=${hecho.idHecho})}">
+
+                    <div class="card-media">
+                        <img th:if="${hecho.tipoMultimedia == 'IMAGEN'}"
+                             th:src="@{/multimedia/{n}(n=${hecho.contenidoMultimedia})}"
+                             class="media-item">
+
+                        <video th:if="${hecho.tipoMultimedia == 'VIDEO'}" controls class="media-item">
+                            <source th:src="@{/multimedia/{n}(n=${hecho.contenidoMultimedia})}" type="video/mp4">
+                        </video>
+
+                        <img th:unless="${hecho.tipoMultimedia == 'IMAGEN' or hecho.tipoMultimedia == 'VIDEO'}"
+                             th:src="@{/multimedia/imagen_default.jpg}"
+                             class="media-item">
+                    </div>
+
+                    <div class="card-content">
+                        <h5 class="card-titulo" th:text="${hecho.titulo}"></h5>
+                        <p class="card-descripcion" th:text="${hecho.descripcion}"></p>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- PAGINADO -->
+        <div class="pagination mt-4 d-flex justify-content-center" th:if="${totalPages > 1}">
+            <nav>
+                <ul class="pagination">
+                    <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/colecciones/{h}(h=${coleccion.handle}, curado=${esCurado}, page=${currentPage - 1})}">
+                            &laquo;
+                        </a>
+                    </li>
+
+                    <li class="page-item"
+                        th:each="i : ${pageNumbers}"
+                        th:classappend="${i == currentPage} ? 'active'">
+                        <a class="page-link"
+                           th:href="@{/colecciones/{h}(h=${coleccion.handle}, curado=${esCurado}, page=${i})}"
+                           th:text="${i + 1}"></a>
+                    </li>
+
+                    <li class="page-item" th:classappend="${currentPage + 1 >= totalPages} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/colecciones/{h}(h=${coleccion.handle}, curado=${esCurado}, page=${currentPage + 1})}">
+                            &raquo;
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+
+    </section>
+
+    <script th:inline="javascript">
+        const criterios = [[${criterios}]];
+        const categorias = [[${categorias}]];
+        const handleColeccion = [[${coleccion.handle}]];
+
+        console.log('criterios:', criterios);
+        console.log('categorias:', categorias);
+        console.log('handleColeccion:', handleColeccion);
+    </script>
+
+    <script src="/js/filtros-hechos.js"></script>
+
+</div>
+</html>

@@ -1,0 +1,108 @@
+/* 1. CONTENEDOR PRINCIPAL */
+.coleccion-panel {
+    margin-top: 2rem;
+}
+
+/* 2. FORMULARIOS DE CREACIÓN/EDICIÓN */
+.coleccion-form .card-title,
+.coleccion-item .card-title {
+    font-weight: 600;
+    font-size: 1.1rem;
+}
+
+.coleccion-form .form-label,
+.coleccion-item .form-label {
+    font-weight: 500;
+    font-size: 0.95rem;
+}
+
+.coleccion-form form,
+.coleccion-item form {
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+}
+
+/* Botones dentro de formularios */
+.coleccion-form button,
+.coleccion-item button {
+    font-size: 0.9rem;
+    padding: 6px 12px;
+}
+
+/* 3. CARDS DE COLECCIONES */
+.coleccion-item .card-body {
+    background-color: #ffffff;
+    border-radius: 8px;
+    border: 1px solid #e0e0e0;
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.coleccion-item .card-body:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+    border: 1px solid #c0c0c0;
+}
+
+/* Texto de cantidad de hechos */
+.coleccion-item .card-body p.small {
+    font-size: 0.85rem;
+    color: #666;
+}
+
+/* 4. BOTONES DE ACCIÓN */
+.coleccion-item .btn-outline-secondary {
+    font-size: 0.85rem;
+    padding: 4px 10px;
+}
+
+.coleccion-item .btn-danger {
+    font-size: 0.85rem;
+    padding: 4px 10px;
+}
+
+/* 5. COLLAPSE DE EDICIÓN */
+.coleccion-item .collapse {
+    background-color: #f9f9f9;
+    border-top: 1px solid #ddd;
+    padding-top: 1rem;
+}
+
+/* Inputs dentro de collapse */
+.coleccion-item textarea,
+.coleccion-item input[type="text"] {
+    font-size: 0.9rem;
+}
+
+/* 6. MODAL ELIMINAR */
+#eliminarColeccionModal .modal-icon-circle {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: 2px solid;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    font-size: 1.5rem;
+}
+
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5); /* Fondo semitransparente */
+    display: none; /* Oculto por defecto */
+    justify-content: center;
+    align-items: center;
+    z-index: 9999; /* Por encima de todo, incluidos los modales */
+    flex-direction: column;
+    color: white;
+}
+
+.spinner-border {
+    width: 3rem;
+    height: 3rem;
+}

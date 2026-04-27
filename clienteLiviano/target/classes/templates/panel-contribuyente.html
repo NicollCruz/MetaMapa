@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: html}">
+
+<div th:fragment="contenido">
+    <link rel="stylesheet" th:href="@{/css/panel-contribuyente.css}">
+
+    <div class="container py-5 panel-contribuyente">
+        <h2 class="section-title mb-4">Mis contribuciones</h2>
+
+        <!-- Métricas de estados -->
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="status-card aprobado">
+                    <div class="status-count" th:text="${stats.aprobados}">0</div>
+                    <div class="status-label">Aprobados</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="status-card pendiente">
+                    <div class="status-count" th:text="${stats.pendientes}">0</div>
+                    <div class="status-label">Pendientes</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="status-card rechazado">
+                    <div class="status-count" th:text="${stats.rechazados}">0</div>
+                    <div class="status-label">Rechazados</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MIS SOLICITUDES - NUEVA SECCIÓN -->
+        <h2 class="section-title mb-4">Mis Solicitudes</h2>
+
+        <!-- Métricas de estados de solicitudes -->
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="status-card aprobado">
+                    <!-- El array solicitudes[0] corresponde a APROBADOS -->
+                    <div class="status-count" th:text="${solicitudes[0]}">0</div>
+                    <div class="status-label">Aprobados</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="status-card pendiente">
+                    <!-- El array solicitudes[1] corresponde a PENDIENTES -->
+                    <div class="status-count" th:text="${solicitudes[1]}">0</div>
+                    <div class="status-label">Pendientes</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="status-card rechazado">
+                    <!-- El array solicitudes[2] corresponde a RECHAZADOS -->
+                    <div class="status-count" th:text="${solicitudes[2]}">0</div>
+                    <div class="status-label">Rechazados</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lista de hechos-->
+        <div class="hechos-list">
+            <div class="hecho-card" th:each="hecho : ${hechos}">
+                <h5 th:text="${hecho.titulo}">Título del hecho</h5>
+                <p class="descripcion" th:text="${hecho.descripcion}">Descripción breve</p>
+
+                <ul class="hecho-info">
+                    <li><strong>Categoría:</strong> <span th:text="${hecho.categoria}">Categoría</span></li>
+                    <li><strong>Fecha del hecho:</strong> <span th:text="${hecho.fechaAcontecimiento}">Fecha</span></li>
+                    <li><strong>Creado:</strong> <span th:text="${hecho.fechaModificacion}">Fecha</span></li>
+                </ul>
+
+                <!-- Estado-->
+                <div class="estado mt-2">
+                    <span th:if="${hecho.estado.name() == 'APROBADO'}" class="badge-verde">Aprobado</span>
+                    <span th:if="${hecho.estado.name() == 'PENDIENTE'}" class="badge-amarillo">Pendiente</span>
+                    <span th:if="${hecho.estado.name() == 'RECHAZADO'}" class="badge-rojo">Rechazado</span>
+                    <span th:if="${hecho.estado.name() == 'MODIFICACION_PENDIENTE'}" class="badge-naranja">Modificación pendiente de ser aceptada</span>
+                    <span th:if="${hecho.estado.name() == 'SUGERENCIA'}" class="badge-azul">Modificación aceptada con sugerenciaa</span>
+                </div>
+
+
+                <div th:if="${hecho.estado.name() == 'SUGERENCIA'}" class="sugerencia-box mt-3">
+                    <div class="d-flex align-items-start">
+                        <i class="fa-solid fa-circle-info text-primary mt-1 me-2"></i>
+
+                        <div>
+                            <span class="sugerencia-titulo">Observación del moderador:</span>
+                            <p class="sugerencia-texto m-0" th:text="${hecho.sugerencia}">
+                                Aquí aparecerá el texto de la sugerencia...
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nota de edición -->
+                <div th:if="${hecho.editable}" class="editable-note mt-2">
+                    <i class="fa-solid fa-clock me-1"></i>
+                    Editable por <span th:text="${hecho.diasRestantesEdicion}">X</span> días más
+                </div>
+
+                <!-- Acciones -->
+                <div class="acciones mt-3">
+                    <a th:if="${hecho.estado.name() == 'APROBADO'}"
+                       th:href="@{/hechos/buscar-detalle(idOrigen=${hecho.idOrigen}, fuenteOrigen='DINAMICA')}"
+                       class="btn btn-outline-dark btn-sm">
+                        Ver detalle completo
+                    </a>
+
+                    <button th:unless="${hecho.estado.name() == 'APROBADO'}"
+                            type="button"
+                            class="btn btn-outline-dark btn-sm"
+                            data-bs-toggle="modal"
+                            data-bs-target="#detalleHechoModal"
+                            th:data-titulo="${hecho.titulo}"
+                            th:data-descripcion="${hecho.descripcion}"
+                            th:data-categoria="${hecho.categoria}"
+                            th:data-latitud="${hecho.latitud}"
+                            th:data-longitud="${hecho.longitud}"
+                            th:data-fecha-acontecimiento="${hecho.fechaAcontecimiento}"
+                            th:data-fecha-creacion="${hecho.fechaModificacion}"
+                            th:data-estado="${hecho.estado.name()}"
+                            th:data-tipo-multimedia="${hecho.tipoMultimedia}"
+                            th:data-contenido-multimedia-path="${hecho.contenidoMultimediaPath}">
+                        Ver vista previa
+                    </button>
+
+                    <a th:if="${hecho.editable and hecho.estado.name() != 'MODIFICACION_PENDIENTE'}"
+                       th:href="@{/hechos/{id}/modificar(id=${hecho.getIdOrigen()})}"
+                       class="btn btn-dark btn-sm ms-2">
+                        Editar
+                    </a>
+                </div>
+            </div>
+
+
+            <div class="pagination mt-4 d-flex justify-content-center">
+                <ul class="pagination">
+                    <!-- Botón Anterior -->
+                    <li class="page-item" th:classappend="${page == 0} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/panel(page=${page - 1}, size=${size})}"
+                           aria-label="Anterior">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+
+                    <!-- Números de página -->
+                    <li class="page-item"
+                        th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                        th:classappend="${i == page} ? 'active'">
+                        <a class="page-link"
+                           th:href="@{/panel(page=${i}, size=${size})}"
+                           th:text="${i+1}">1</a>
+                    </li>
+
+                    <!-- Botón Siguiente -->
+                    <li class="page-item" th:classappend="${page+1 >= totalPages} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/panel(page=${page+1}, size=${size})}"
+                           aria-label="Siguiente">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="modal fade" id="detalleHechoModal" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-lg modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header border-0 pb-0">
+                            <span id="modalCategoriaBadge" class="badge bg-warning text-dark me-2">Categoria</span>
+                            <h5 class="modal-title fw-bold" id="modalTitulo">Título del Hecho</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body pt-2">
+                            <div class="row g-4">
+                                <div class="col-md-8">
+                                    <!-- Contenedor de multimedia -->
+                                    <div id="modalMultimediaContainer" class="bg-light rounded d-flex justify-content-center align-items-center mb-3" style="height: 250px; border: 2px dashed #ccc;">
+                                        <div id="modalPlaceholder">
+                                            <i class="fa-solid fa-camera fa-3x text-secondary"></i>
+                                            <span class="ms-2 text-secondary">No hay multimedia disponible</span>
+                                        </div>
+
+                                        <img id="modalImagen" class="d-none w-100 h-100" style="object-fit: contain;" alt="Imagen del hecho">
+
+                                        <video id="modalVideo" class="d-none w-100 h-100" controls style="object-fit: contain;">
+                                            <source id="modalVideoSource" type="video/mp4">
+                                            Tu navegador no soporta video.
+                                        </video>
+                                    </div>
+
+                                    <div class="card shadow-sm">
+                                        <div class="card-body">
+                                            <h6 class="fw-bold">Descripción:</h6>
+                                            <p id="modalDescripcion" class="card-text text-muted">Aquí va la descripción...</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <div class="card shadow-sm h-100">
+                                        <div class="card-body">
+                                            <h6 class="text-primary mb-3"><i class="fa-solid fa-circle-info me-2"></i>DETALLES</h6>
+
+                                            <div class="mb-3">
+                                                <small class="text-muted d-block fw-bold">UBICACIÓN</small>
+                                                <span id="modalUbicacion">Lat: 0, Long: 0</span>
+                                            </div>
+
+                                            <div class="mb-3">
+                                                <small class="text-muted d-block fw-bold">OCURRIÓ EL</small>
+                                                <i class="fa-regular fa-calendar me-1 text-muted"></i>
+                                                <span id="modalFechaAcontecimiento">-</span>
+                                            </div>
+                                            <div class="mb-3">
+                                                <small class="text-muted d-block fw-bold">CREADO EL</small>
+                                                <i class="fa-solid fa-clock-rotate-left me-1 text-muted"></i>
+                                                <span id="modalFechaCreacion">-</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer border-0">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        <script>
+            // Script para manejar el Modal de Detalles
+            const detalleModalEl = document.getElementById('detalleHechoModal');
+
+            // Escuchamos el evento estándar de Bootstrap cuando el modal está por abrirse
+            detalleModalEl.addEventListener('show.bs.modal', event => {
+                // Botón que disparó el modal
+                const button = event.relatedTarget;
+
+                // Extraer info de los atributos data-*
+                const titulo = button.getAttribute('data-titulo');
+                const descripcion = button.getAttribute('data-descripcion');
+                const categoria = button.getAttribute('data-categoria');
+                const lat = button.getAttribute('data-latitud');
+                const lng = button.getAttribute('data-longitud');
+                const fechaAcontecimiento = button.getAttribute('data-fecha-acontecimiento');
+                const fechaCreacion = button.getAttribute('data-fecha-creacion');
+                const estado = button.getAttribute('data-estado');
+                const motivoRechazo = button.getAttribute('data-motivo-rechazo');
+                const tipoMultimedia = button.getAttribute('data-tipo-multimedia');
+                const contenidoMultimediaPath = button.getAttribute('data-contenido-multimedia-path');
+
+                // --- Inyectar datos en el modal ---
+
+                // Textos básicos
+                document.getElementById('modalTitulo').textContent = titulo;
+                document.getElementById('modalDescripcion').textContent = descripcion;
+                document.getElementById('modalCategoriaBadge').textContent = categoria;
+                document.getElementById('modalUbicacion').textContent = `Lat: ${lat}, Long: ${lng}`;
+                document.getElementById('modalFechaAcontecimiento').textContent = fechaAcontecimiento;
+                document.getElementById('modalFechaCreacion').textContent = fechaCreacion;
+
+                // --- Gestionar multimedia ---
+                const placeholder = document.getElementById('modalPlaceholder');
+                const imagen = document.getElementById('modalImagen');
+                const video = document.getElementById('modalVideo');
+                const videoSource = document.getElementById('modalVideoSource');
+
+                // Ocultar todo primero
+                placeholder.classList.add('d-none');
+                imagen.classList.add('d-none');
+                video.classList.add('d-none');
+
+                if (tipoMultimedia === 'IMAGEN' && contenidoMultimediaPath) {
+                    // Mostrar imagen
+                    imagen.src = `/multimedia/${contenidoMultimediaPath}`;
+                    imagen.classList.remove('d-none');
+                } else if (tipoMultimedia === 'VIDEO' && contenidoMultimediaPath) {
+                    // Mostrar video
+                    videoSource.src = `/multimedia/${contenidoMultimediaPath}`;
+                    video.load(); // Recargar el video con la nueva fuente
+                    video.classList.remove('d-none');
+                } else {
+                    // Mostrar placeholder
+                    placeholder.classList.remove('d-none');
+                }
+
+                // Lógica para el motivo de rechazo
+                const rechazoSection = document.getElementById('modalRechazoSection');
+                const rechazoTexto = document.getElementById('modalMotivoRechazo');
+
+                if (estado === 'RECHAZADO') {
+                    rechazoSection.classList.remove('d-none'); // Mostramos la alerta roja
+                } else {
+                    rechazoSection.classList.add('d-none'); // Ocultamos si es Pendiente
+                }
+            });
+        </script>
+    </div>
+</div>
+</html>

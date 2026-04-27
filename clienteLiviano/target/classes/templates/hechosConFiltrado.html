@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <title th:text="${coleccion.titulo} + ' - MetaMapa'">MetaMapa</title>
+    <link rel="shortcut icon" type="image/x-icon" th:href="@{/img/icono.ico}">
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- FontAwesome CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Flatpickr CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+    <!-- Estilos personalizados -->
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+    <link rel="stylesheet" th:href="@{/css/colecciones.css}"/>
+    <link rel="stylesheet" th:href="@{/css/estilos-en-comun.css}"/>
+    <link rel="stylesheet" th:href="@{/css/filtros.css}"/>
+    <link rel="stylesheet" th:href="@{/css/hechos.css}"/>
+
+    <style>
+        /* Estilos para cards con multimedia */
+        .card-hecho {
+            display: block;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: inherit;
+            height: 100%;
+            overflow: hidden;
+            border: 1px solid #dee2e6;
+        }
+
+        .card-hecho:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            text-decoration: none;
+            color: inherit;
+            border-color: #007bff;
+        }
+
+        .card-media {
+            width: 100%;
+            height: 200px;
+            overflow: hidden;
+        }
+
+        .media-item {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .card-hecho:hover .media-item {
+            transform: scale(1.05);
+        }
+
+        .card-content {
+            padding: 15px;
+        }
+
+        .card-titulo {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #2c3e50;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            line-height: 1.3;
+        }
+
+        .card-descripcion {
+            font-size: 0.9rem;
+            color: #555;
+            line-height: 1.4;
+            margin-bottom: 10px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .card-metadata {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: #777;
+            margin-top: 10px;
+        }
+
+        .hecho-fuente {
+            font-style: italic;
+            max-width: 60%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .hecho-fecha {
+            background-color: #f8f9fa;
+            padding: 0.25rem 0.5rem;
+            border-radius: 3px;
+            font-weight: 500;
+        }
+
+        /* Estilos para el header de la colección */
+        .coleccion-header-info {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border: 1px solid #dee2e6;
+        }
+
+        .coleccion-descripcion {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .coleccion-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .badge-creador {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background-color: #e9ecef;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .badge-creador i {
+            color: #6c757d;
+        }
+
+        /* Estilos para el toggle curado */
+        .switch-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-check.form-switch.switch-bonito {
+            display: flex;
+            align-items: center;
+            margin: 0;
+        }
+
+        .form-check-input:checked {
+            background-color: #198754;
+            border-color: #198754;
+        }
+
+        .form-check-label {
+            margin-left: 8px;
+            font-weight: 500;
+            color: #495057;
+        }
+
+        .btn-info-ayuda {
+            background: none;
+            border: none;
+            color: #6c757d;
+            margin-left: 8px;
+            cursor: pointer;
+            padding: 0;
+            font-size: 1rem;
+        }
+
+        .btn-info-ayuda:hover {
+            color: #495057;
+        }
+
+        /* Estilos para el botón de filtros */
+        .btn-abrir-filtros {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 16px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .btn-abrir-filtros:hover {
+            background-color: #0056b3;
+        }
+
+        .filtros-activos {
+            background-color: #dc3545;
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            margin-left: 8px;
+        }
+
+        /* Estilos para el modal de filtros */
+        .modal-filtro {
+            display: none;
+            position: fixed;
+            z-index: 1050;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-filtro-contenido {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .modal-titulo {
+            margin: 0;
+            color: #2c3e50;
+        }
+
+        .cerrar-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #6c757d;
+        }
+
+        .cerrar-modal:hover {
+            color: #2c3e50;
+        }
+    </style>
+</head>
+
+<body>
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg border-bottom">
+    <div class="container-fluid mx-5">
+        <a class="navbar-brand" th:href="@{/}">
+            <img th:src="@{/img/logo.png}" alt="logo" width="50px">
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#barraNavegacion">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="barraNavegacion">
+            <ul class="navbar-nav ms-auto align-items-center">
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/mapa}">Explora mapa</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/contribuir}">Contribuir</a>
+                </li>
+
+                <li class="nav-item" sec:authorize="!isAuthenticated()">
+                    <a class="nav-link" th:href="@{/login}">Iniciar Sesión</a>
+                </li>
+
+                <li class="nav-item" sec:authorize="!isAuthenticated()">
+                    <a class="btn btn-dark text-white ms-2" th:href="@{/registrarse}">Registrarse</a>
+                </li>
+
+                <li class="nav-item dropdown" sec:authorize="isAuthenticated()">
+                    <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="navbarDropdownProfile" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <div class="bg-secondary rounded-circle d-flex justify-content-center align-items-center text-white" style="width: 40px; height: 40px;">
+                            <i class="fa-solid fa-user"></i>
+                        </div>
+                    </a>
+
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdownProfile">
+                        <li>
+                            <a class="dropdown-item" th:href="@{/perfil}">
+                                <i class="fa-solid fa-id-card me-2"></i> Ver mi perfil
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item" sec:authorize="hasAnyRole('CONTRIBUYENTE')" th:href="@{/panel}">
+                                <i class="fa-solid fa-pen-to-square me-2"></i> Panel contribuyente
+                            </a>
+
+                            <a class="dropdown-item" sec:authorize="hasAnyRole('ADMINISTRADOR')" th:href="@{/admin}">
+                                <i class="fa-solid fa-pen-to-square me-2"></i> Panel administrativo
+                            </a>
+                        </li>
+
+                        <li><hr class="dropdown-divider"></li>
+
+                        <li>
+                            <form th:action="@{/logout}" method="post">
+                                <button type="submit" class="dropdown-item text-danger">
+                                    <i class="fa-solid fa-right-from-bracket me-2"></i> Cerrar sesión
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Contenido principal -->
+<main class="container-fluid py-4">
+    <div class="container">
+        <!-- Script inline para pasar datos de Thymeleaf a JavaScript -->
+        <script th:inline="javascript">
+            /*<![CDATA[*/
+            window.tiposCriterios = /*[[${criterios}]]*/ [];
+            window.categorias = /*[[${categorias}]]*/ [];
+            /*]]>*/
+        </script>
+
+        <!-- Botón de volver -->
+        <div class="back-arrow mb-4">
+            <a href="javascript:history.back()" class="link-navegacion-atras text-decoration-none">
+                <i class="fa-solid fa-arrow-left"></i> Volver
+            </a>
+        </div>
+
+        <!-- Título de la colección -->
+        <h2 class="titulo-pagina mb-3" th:text="${coleccion.titulo}"></h2>
+
+        <!-- Información de la colección con creador y toggle curado -->
+        <div class="coleccion-header-info">
+            <p class="coleccion-descripcion" th:text="${coleccion.descripcion}"></p>
+
+            <div class="coleccion-meta">
+                <!-- Creador de la colección -->
+                <span class="badge-creador">
+                        <i class="fa-solid fa-user-shield"></i>
+                        Creado por: <strong th:text="${coleccion.nombreCreador}"></strong>
+                    </span>
+
+                <!-- Toggle de navegación curada -->
+                <div class="switch-container">
+                    <div class="form-check form-switch switch-bonito">
+                        <input class="form-check-input" type="checkbox" id="toggleCurado" th:checked="${esCurado}">
+                        <label class="form-check-label" for="toggleCurado"> Curado </label>
+
+                        <button type="button"
+                                class="btn-info-ayuda"
+                                data-bs-toggle="popover"
+                                data-bs-trigger="focus"
+                                title="¿Qué es esto?"
+                                data-bs-content="La navegación curada te muestra únicamente los hechos consensuados.">
+                            <i class="fa-regular fa-circle-question"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Botón para abrir filtros -->
+        <div class="d-flex align-items-center mb-4">
+            <button id="btnAbrirFiltros" class="btn-abrir-filtros">
+                <i class="fa-solid fa-filter"></i> Filtrar Hechos
+                <span id="contadorFiltros" class="filtros-activos" style="display: none;"></span>
+            </button>
+        </div>
+
+        <!-- Grid de hechos con multimedia -->
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4" th:each="hecho : ${hechos}">
+                <!-- Tarjeta de hecho con multimedia -->
+                <a class="card-hecho" th:href="@{/hechos/{id}(id=${hecho.idHecho})}">
+
+                    <!-- Contenedor de multimedia -->
+                    <div class="card-media">
+                        <!-- Imagen -->
+                        <img th:if="${hecho.tipoMultimedia == 'IMAGEN'}"
+                             th:src="@{/multimedia/{n}(n=${hecho.contenidoMultimedia})}"
+                             class="media-item"
+                             alt="Imagen del hecho">
+
+                        <!-- Video -->
+                        <video th:if="${hecho.tipoMultimedia == 'VIDEO'}" controls class="media-item">
+                            <source th:src="@{/multimedia/{n}(n=${hecho.contenidoMultimedia})}" type="video/mp4">
+                            Tu navegador no soporta video.
+                        </video>
+
+                        <!-- Imagen por defecto -->
+                        <img th:unless="${hecho.tipoMultimedia == 'IMAGEN' or hecho.tipoMultimedia == 'VIDEO'}"
+                             th:src="@{/img/imagen_default.jpg}"
+                             class="media-item"
+                             alt="Imagen no disponible">
+                    </div>
+
+                    <!-- Contenido de texto -->
+                    <div class="card-content">
+                        <!-- Título -->
+                        <h5 class="card-titulo"
+                            th:text="${hecho.titulo}"
+                            th:title="${hecho.titulo}">
+                        </h5>
+
+                        <!-- Descripción -->
+                        <p class="card-descripcion"
+                           th:text="${hecho.descripcion}">
+                        </p>
+
+                        <!-- Metadatos -->
+                        <div class="card-metadata">
+                            <span class="hecho-fuente" th:text="${hecho.nombreFuente}"></span>
+                            <span class="hecho-fecha"
+                                  th:text="${#temporals.format(hecho.fechaAcontecimiento, 'dd/MM/yyyy')}">
+                                </span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Mensaje si no hay hechos -->
+            <div th:if="${#lists.isEmpty(hechos)}" class="col-12">
+                <div class="alert alert-info">
+                    <i class="fa-solid fa-info-circle"></i>
+                    <span th:if="${filtrosAplicados}">No se encontraron hechos con los filtros aplicados.</span>
+                    <span th:if="${!filtrosAplicados}">No hay hechos disponibles en esta colección.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal de filtros -->
+        <div id="modalFiltro" class="modal-filtro">
+            <div class="modal-filtro-contenido">
+                <div class="modal-header">
+                    <h3 class="modal-titulo">Filtrar hechos</h3>
+                    <button id="btnCerrarModal" class="cerrar-modal">
+                        <i class="fa-solid fa-times"></i>
+                    </button>
+                </div>
+
+                <div id="formFiltros">
+                    <div id="criteriosContainer"></div>
+
+                    <button type="button" id="btnAgregarCriterio" class="btn-agregar-criterio btn btn-outline-primary mt-3">
+                        <i class="fa-solid fa-plus"></i> Agregar criterio
+                    </button>
+
+                    <div class="botones-accion mt-4">
+                        <button type="button" id="btnCancelarFiltro" class="btn btn-secondary">Cancelar</button>
+                        <button type="button" id="btnAplicarFiltro" class="btn btn-primary">Aplicar filtros</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Formulario oculto para enviar filtros -->
+        <form id="formPostOculto" class="form-post-oculto"
+              th:action="@{'/colecciones/' + ${coleccion.handle} + '/filtrar'}"
+              method="post" style="display: none;">
+        </form>
+    </div>
+</main>
+
+<!-- Footer -->
+<footer class="border-top py-4 mt-auto">
+    <div class="container text-center">
+        <h6 class="mb-3">Enlaces importantes</h6>
+        <ul class="list-inline mb-0">
+            <li class="list-inline-item mx-3">
+                <a th:href="@{/informacion(seccion='contacto')}" class="text-decoration-none text-dark">Contacto</a>
+            </li>
+            <li class="list-inline-item mx-3">
+                <a th:href="@{/informacion(seccion='privacidad')}" class="text-decoration-none text-dark">Política de privacidad</a>
+            </li>
+            <li class="list-inline-item mx-3">
+                <a th:href="@{/informacion(seccion='terminos')}" class="text-decoration-none text-dark">Términos de uso</a>
+            </li>
+        </ul>
+    </div>
+</footer>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script>
+<script th:src="@{/js/notificaciones.js}"></script>
+<script th:src="@{/js/filtros-hechos.js}"></script>
+
+<!-- Script para el toggle curado y popovers -->
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        console.log('Página de hechos con filtrado cargada');
+
+        // 1. Inicializar popovers (para el botón de ayuda del toggle curado)
+        var popoverTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="popover"]'));
+        var popoverList = popoverTriggerList.map(function (popoverTriggerEl) {
+            return new bootstrap.Popover(popoverTriggerEl);
+        });
+
+        // 2. Configurar el toggle curado
+        const toggleCurado = document.getElementById('toggleCurado');
+        if(toggleCurado) {
+            toggleCurado.addEventListener('change', function() {
+                const url = new URL(window.location.href);
+                url.searchParams.set('curado', this.checked);
+                window.location.href = url.toString();
+            });
+        }
+
+        // 3. Verificar que el botón de filtros funcione
+        const btnAbrirFiltros = document.getElementById('btnAbrirFiltros');
+        if (btnAbrirFiltros) {
+            console.log('Botón de filtros encontrado');
+        }
+
+        // 4. Agregar efecto hover a las tarjetas
+        const cardsHechos = document.querySelectorAll('.card-hecho');
+        cardsHechos.forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-5px)';
+            });
+
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+    });
+</script>
+</body>
+</html>
